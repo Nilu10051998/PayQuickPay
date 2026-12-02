@@ -1,26 +1,5 @@
 <!DOCTYPE html>
-<html><head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PayQuickPay - Admin</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
@@ -98,23 +77,62 @@ async function changeAdminPass(){
 async function loadServices(){ try{ let s=await db.collection('settings').doc('services').get(); let sv=s.exists? s.data(): {}; let services=[['Jio','jio'],['Airtel','airtel'],['Vi','vi'],['BSNL','bsnl'],['DTH','dth'],['Electricity','electricity'],['FASTag','fastag']]; let h=''; services.forEach(sc=>{ let on = sv[sc[1]]!==false; h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:8px"><span><b>'+sc[0]+'</b></span><label style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" id="svc-'+sc[1]+'" '+(on?'checked':'')+' style="width:auto;margin:0"> <span>'+(on?'ON':'OFF')+'</span></label></div>'; }); document.getElementById('serviceList').innerHTML=h; }catch(e){} }
 async function saveServices(){ let obj={}; ['jio','airtel','vi','bsnl','dth','electricity','fastag'].forEach(k=>{ let el=document.getElementById('svc-'+k); if(el) obj[k]=el.checked; }); obj.updatedAt=new Date(); await db.collection('settings').doc('services').set(obj, {merge:true}); alert('Services saved'); }
 async function toggleBlock(col, id, cur){ await db.collection(col).doc(id).update({blocked: !cur}); loadAll(); }
-async function loadBal(){ try{let r=await fetch(API+'/api/balance');let j=await r.json();document.getElementById('a1bal').innerText='Rs '+(j.balance||'0');}catch(e){document.getElementById('a1bal').innerText='Unavailable';} }
+async function loadBal(){
+  try{
+    document.getElementById('a1bal').innerText = 'Loading...';
+    let r = await fetch(API + '/api/balance?t=' + Date.now());
+    let j = await r.json();
+    let b = parseFloat(j.balance || 0) || 0;
+    if(b === 0 && j.raw){
+      let m = String(j.raw).match(/([0-9]+\.[0-9]{1,2}|[0-9]+)/);
+      if(m) b = parseFloat(m[0]) || 0;
+    }
+    document.getElementById('a1bal').innerText = 'Rs ' + b.toFixed(2);
+  }catch(e){
+    document.getElementById('a1bal').innerText = 'Unavailable';
+  }
+}
 async function addDist(){let n=dName.value.trim(),m=dMobile.value.trim(),u=dUser.value.trim(),p=dPass.value.trim(); if(!n||!u||!p) return alert('Fill all fields'); let hp=await sha256(p); await db.collection('distributors').add({name:n,mobile:m,user:u,username:u,passwordHash:hp,wallet:0,createdAt:new Date()}); location.reload();}
 async function addRet(){let par=rParent.value,n=rName.value.trim(),m=rMobile.value.trim(),u=rUser.value.trim(),p=rPass.value.trim(); if(!par||!n||!u||!p) return alert('Fill all fields'); let parts=par.split('|'); let distId=parts[0]||''; let distName=parts[1]||par; let hp2=await sha256(p); await db.collection('retailers').add({name:n,mobile:m,user:u,username:u,passwordHash:hp2,distributorId:distId,distributorName:distName,distributor:distName,wallet:0,createdAt:new Date()}); location.reload();}
-async function loadAll(){ let qD=(document.getElementById('searchDist')?.value||'').toLowerCase(); let qR=(document.getElementById('searchRet')?.value||'').toLowerCase();
- let dSnap=await db.collection('distributors').get(); document.getElementById('cDist').innerText=dSnap.size;
- let h=''; let opts='<option value="">Select Distributor</option>';
- dSnap.forEach(doc=>{let d=doc.data(); if(qD && !( (d.name||'').toLowerCase().includes(qD) || (d.mobile||'').includes(qD) )) return; h+='<tr><td>'+d.name+'</td><td>'+(d.mobile||'')+'</td><td>Rs '+(d.wallet||0)+'</td><td><button onclick="toggleBlock(\'distributors\',\''+doc.id+'\','+(d.blocked?'true':'false')+')" style="background:'+(d.blocked?'#22c55e':'#f59e0b')+';color:#fff;border:0;padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:12px">'+(d.blocked?'Unblock':'Block')+'</button> <button class="del" onclick="delUser(\'distributors\',\''+doc.id+'\')">Delete</button></td></tr>'; opts+='<option value="'+doc.id+'|'+d.name+'">'+d.name+'</option>';});
- document.getElementById('distList').innerHTML=h; document.getElementById('rParent').innerHTML=opts;
- let rSnap=await db.collection('retailers').get(); document.getElementById('cRet').innerText=rSnap.size;
- let rh=''; rSnap.forEach(doc=>{let d=doc.data(); if(qR && !( (d.name||'').toLowerCase().includes(qR) || (d.mobile||'').includes(qR) )) return; let distOpts=''; dSnap.forEach(dd=>{ let selected = (d.distributorId===dd.id || d.distributorName===dd.data().name) ? 'selected' : ''; distOpts+='<option value="'+dd.id+'|'+dd.data().name+'" '+selected+'>'+dd.data().name+'</option>'; }); rh+='<tr><td>'+d.name+'<br><small style="color:#64748b">'+(d.mobile||'')+'</small></td><td>'+(d.distributorName||'No Distributor')+'</td><td>Rs '+(d.wallet||0)+'</td></tr>'; });
- document.getElementById('retList').innerHTML=rh;
+async function loadAll(){
+  try{
+    let qD=(document.getElementById('searchDist')?.value||'').toLowerCase();
+    let qR=(document.getElementById('searchRet')?.value||'').toLowerCase();
+    let dSnap=await db.collection('distributors').get();
+    document.getElementById('cDist').innerText=dSnap.size;
+    let h=''; let opts='<option value="">Select Distributor</option>'; let wOpts='<option value="">Select User</option>';
+    dSnap.forEach(doc=>{let d=doc.data(); opts+='<option value="'+doc.id+'|'+(d.name||'')+'">'+(d.name||'')+' ('+(d.mobile||'')+')</option>'; wOpts+='<option value="distributors|'+doc.id+'">Distributor - '+(d.name||'')+'</option>'; if(qD && !((d.name||'').toLowerCase().includes(qD) || (d.mobile||'').includes(qD))) return; h+='<tr><td>'+d.name+'<br><small style="color:#64748b">'+(d.user||'')+'</small></td><td>'+(d.mobile||'')+'</td><td>Rs '+(d.wallet||0)+'</td><td><button onclick="toggleBlock(\'distributors\',\''+doc.id+'\','+(d.blocked?true:false)+')" style="background:'+(d.blocked?'#22c55e':'#fee2e2')+';color:'+(d.blocked?'#fff':'#dc2626')+';border:0;padding:6px 12px;border-radius:8px;cursor:pointer">'+(d.blocked?'Unblock':'Block')+'</button> <button class="del" onclick="delUser(\'distributors\',\''+doc.id+'\')">Delete</button></td></tr>'; });
+    document.getElementById('distList').innerHTML=h||'<tr><td colspan=4>No distributors</td></tr>';
+    document.getElementById('rParent').innerHTML=opts;
+    let rSnap=await db.collection('retailers').get();
+    document.getElementById('cRet').innerText=rSnap.size;
+    let rh=''; let distMap={}; dSnap.forEach(doc=>{distMap[doc.id]=doc.data().name||'';});
+    rSnap.forEach(doc=>{let d=doc.data(); wOpts+='<option value="retailers|'+doc.id+'">Retailer - '+(d.name||'')+'</option>'; if(qR && !((d.name||'').toLowerCase().includes(qR) || (d.mobile||'').includes(qR))) return; let dOpts=''; dSnap.forEach(dd=>{ dOpts+='<option value="'+dd.id+'|'+(dd.data().name||'')+'" '+(d.distributorId===dd.id?'selected':'')+'>'+(dd.data().name||'')+'</option>'; }); rh+='<tr><td>'+d.name+'<br><small style="color:#64748b">'+(d.user||'')+'</small></td><td>'+(d.distributorName||d.distributor||distMap[d.distributorId]||'')+'</td><td>Rs '+(d.wallet||0)+'</td><td><select onchange="changeDist(\''+doc.id+'\',this.value)"><option value="">Change</option>'+dOpts+'</select></td><td><button onclick="toggleBlock(\'retailers\',\''+doc.id+'\','+(d.blocked?true:false)+')" style="background:'+(d.blocked?'#22c55e':'#fee2e2')+';color:'+(d.blocked?'#fff':'#dc2626')+';border:0;padding:6px 12px;border-radius:8px;cursor:pointer">'+(d.blocked?'Unblock':'Block')+'</button> <button class="del" onclick="delUser(\'retailers\',\''+doc.id+'\')">Delete</button></td></tr>'; });
+    document.getElementById('retList').innerHTML=rh||'<tr><td colspan=5>No retailers</td></tr>';
+    document.getElementById('wUser').innerHTML=wOpts;
+    let histSnap=await db.collection('recharges').orderBy('createdAt','desc').limit(50).get();
+    document.getElementById('cTotal').innerText=histSnap.size;
+    let hh=''; let today=new Date().toDateString(); let tc=0;
+    histSnap.forEach(doc=>{let d=doc.data(); if(d.createdAt?.toDate().toDateString()===today) tc++; hh+='<tr><td>'+(d.number||'')+'</td><td>'+(d.operator||d.operatorcode||'')+'</td><td>Rs '+(d.amount||0)+'</td><td>'+(d.status||'')+'</td></tr>'; });
+    document.getElementById('cToday').innerText=tc;
+    document.getElementById('histList').innerHTML=hh||'<tr><td colspan=4>No history</td></tr>';
+    let wSnap=await db.collection('wallet_transactions').orderBy('createdAt','desc').limit(20).get();
+    let wh=''; wSnap.forEach(doc=>{let d=doc.data(); wh+='<tr><td>'+(d.to||'')+'</td><td>Rs '+(d.amount||0)+'</td><td>'+(d.createdAt?.toDate().toLocaleDateString()||'')+'</td></tr>'; });
+    document.getElementById('walletList').innerHTML=wh||'<tr><td colspan=3>No wallet history</td></tr>';
+  }catch(e){}
 }
-async function delUser(col,id){ if(confirm('Delete?')){ await db.collection(col).doc(id).delete(); loadAll(); } }
-async function sendWallet(){ let sel=wUser.value; if(!sel) return alert('Select User'); let amt=parseInt(wAmt.value||0); if(amt<=0) return alert('Enter Amount'); let parts=sel.split('|'); let col=parts[0]; let id=parts[1]; let name=parts[2]; let uref=db.collection(col).doc(id); let udoc=await uref.get(); if(udoc.exists) await uref.update({wallet:(udoc.data().wallet||0)+amt}); await db.collection('wallet_transactions').add({to:name,toId:id,amount:amt,from:'Admin',createdAt:new Date()}); alert('Wallet Transferred'); loadAll(); }
-async function loadWalletUsers(){ let dSnap=await db.collection('distributors').get(); let rSnap=await db.collection('retailers').get(); let opts='<option value="">Select User</option>'; dSnap.forEach(doc=>{ opts+='<option value="distributors|'+doc.id+'|'+doc.data().name+'">Dist - '+doc.data().name+'</option>'; }); rSnap.forEach(doc=>{ opts+='<option value="retailers|'+doc.id+'|'+doc.data().name+'">Ret - '+doc.data().name+'</option>'; }); document.getElementById('wUser').innerHTML=opts; }
-async function loadWalletHist(){ try{ let s=await db.collection('wallet_transactions').orderBy('createdAt','desc').limit(30).get(); let h=''; s.forEach(doc=>{ let d=doc.data(); h+='<tr><td>'+(d.to||'')+'</td><td>Rs '+(d.amount||0)+'</td><td>'+(d.createdAt?.toDate().toLocaleDateString()||'')+'</td></tr>'; }); document.getElementById('walletList').innerHTML=h||'<tr><td colspan=3>No transfers</td></tr>'; }catch(e){} }
-async function loadHist(){ try{ let s=await db.collection('recharges').orderBy('createdAt','desc').limit(50).get(); let h=''; s.forEach(doc=>{ let d=doc.data(); h+='<tr><td>'+(d.number||'')+'</td><td>'+(d.operator||'')+'</td><td>Rs '+(d.amount||0)+'</td><td>'+(d.status||'')+'</td></tr>'; }); document.getElementById('histList').innerHTML=h; }catch(e){} }
+async function delUser(col,id){ if(confirm('Delete this user?')){ await db.collection(col).doc(id).delete(); loadAll(); } }
+async function changeDist(retId,val){ if(!val) return; let p=val.split('|'); await db.collection('retailers').doc(retId).update({distributorId:p[0],distributorName:p[1],distributor:p[1]}); loadAll(); alert('Distributor changed'); }
+async function sendWallet(){ let v=wUser.value; let amt=parseInt(wAmt.value||0); if(!v||!amt) return alert('Select user and amount'); let parts=v.split('|'); let col=parts[0]; let id=parts[1]; let ref=db.collection(col).doc(id); let doc=await ref.get(); if(!doc.exists) return alert('User not found'); await ref.update({wallet:(doc.data().wallet||0)+amt}); await db.collection('wallet_transactions').add({to:doc.data().name||'', toId:id, amount:amt, from:'Admin', createdAt:new Date()}); wAmt.value=''; loadAll(); alert('Wallet transferred'); }
 async function saveComm(){ let obj={ jio:parseFloat(cJioR.value||0), airtel:parseFloat(cAirR.value||0), vi:parseFloat(cViR.value||0), bsnl:parseFloat(cBsnlR.value||0), dish:parseFloat(cDishR.value||0), adtv:parseFloat(cAdtvR.value||0), sun:parseFloat(cSunR.value||0), video:parseFloat(cVideoR.value||0), tata:parseFloat(cTataR.value||0), updatedAt:new Date() }; await db.collection('settings').doc('commission').set(obj,{merge:true}); document.getElementById('commMsg').innerText='Commission Saved'; }
-loadAll(); loadBal(); loadRequests(); loadNotices(); loadSupport(); loadReport(); loadServices(); loadWalletUsers(); loadWalletHist(); loadHist();
-</script></body></html>
+async function loadComm(){ try{ let s=await db.collection('settings').doc('commission').get(); if(!s.exists) return; let d=s.data(); if(d.jio!=null) cJioR.value=d.jio; if(d.airtel!=null) cAirR.value=d.airtel; if(d.vi!=null) cViR.value=d.vi; if(d.bsnl!=null) cBsnlR.value=d.bsnl; if(d.dish!=null) cDishR.value=d.dish; if(d.adtv!=null) cAdtvR.value=d.adtv; if(d.sun!=null) cSunR.value=d.sun; if(d.video!=null) cVideoR.value=d.video; if(d.tata!=null) cTataR.value=d.tata; }catch(e){} }
+loadBal();
+loadAll();
+loadRequests();
+loadNotices();
+loadSupport();
+loadReport();
+loadServices();
+loadComm();
+</script>
+</body></html>
