@@ -20,8 +20,8 @@ body{margin:0;background:#EEF2F7;color:#1A2332;padding-bottom:88px}
 .card{background:#fff;margin:14px auto;border-radius:16px;padding:18px;box-shadow:0 4px 16px rgba(0,0,0,.06);max-width:480px;width:calc(100% - 28px)}
 .card h3{font-size:16px;color:#0F2A5C}
 label{font-size:13px;font-weight:600;color:#344054;display:block;margin:14px 0 6px}
-input,select{width:100%;padding:12px 13px;border:1.5px solid #D0D9E6;border-radius:10px;font-size:16px;outline:none;background:#F8FAFC}
-input:focus,select:focus{border-color:#2563EB;background:#fff}
+input,select,textarea{width:100%;padding:12px 13px;border:1.5px solid #D0D9E6;border-radius:10px;font-size:16px;outline:none;background:#F8FAFC}
+input:focus,select:focus,textarea:focus{border-color:#2563EB;background:#fff}
 .btn{width:100%;padding:13px;background:linear-gradient(135deg,#FF7A00,#FF3D00);color:#fff;border:0;border-radius:10px;font-size:16px;font-weight:700;margin-top:16px;cursor:pointer;box-shadow:0 4px 14px rgba(255,61,0,.25)}
 .btn:disabled{opacity:.6}
 .btn2{width:100%;padding:11px;background:#EEF2F7;color:#0F2A5C;border:1.5px solid #D0D9E6;border-radius:10px;font-size:14px;font-weight:700;margin-top:10px;cursor:pointer}
@@ -44,16 +44,9 @@ th{color:#6B7A90;font-size:11px;text-transform:uppercase}
 .qr-box b{font-size:15px;color:#0F2A5C}
 .bottom-bar{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:12px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 14px rgba(0,0,0,.12);z-index:9999}
 .logout-btn{width:100%;max-width:480px;margin:0 auto;display:block;padding:13px;border:0;border-radius:12px;background:#0F2A5C;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
-@media (max-width:380px){
-.card{padding:14px;width:calc(100% - 16px);margin:10px auto}
-.wallet{font-size:22px}
-.tab-btn{font-size:13px;padding:11px 6px}
-th,td{padding:8px 5px;font-size:12px}
-.btn{font-size:15px}
-}
-@media (min-width:481px){
-body{background:#E5EAF1}
-}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.chip{border:1.5px solid #D0D9E6;border-radius:10px;padding:10px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;background:#F8FAFC}.chip.active{background:#FEE2E2;border-color:#DC2626;color:#DC2626}
+@media (max-width:380px){.card{padding:14px;width:calc(100% - 16px);margin:10px auto}.wallet{font-size:22px}.tab-btn{font-size:13px;padding:11px 6px}th,td{padding:8px 5px;font-size:12px}.btn{font-size:15px}}
+@media (min-width:481px){body{background:#E5EAF1}}
 </style>
 </head>
 <body>
@@ -64,24 +57,13 @@ body{background:#E5EAF1}
 <div class="wallet">₹ <span id="wallet">0.00</span></div>
 <button class="btn2" onclick="toggleAddMoney()">Add Money</button>
 <div id="addMoneyBox" style="display:none;margin-top:12px">
-<div class="qr-box">
-<img src="payquickpay-qr.png" style="width:100%;max-width:280px;border-radius:12px" alt="PayQuickPay QR">
-<br><b>Scan & Pay</b><br>
-<span class="small">UPI ID: <b>Q931947909@ybl</b><br>PAYQUICKPAY</span>
-</div>
-<label>Amount</label>
-<input id="addAmt" type="number" placeholder="Amount">
-<label>UTR Number</label>
-<input id="addUTR" type="tel" maxlength="12" placeholder="UTR Number" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
-<button class="btn" onclick="sendAddMoney()">Send Request</button>
-<div id="addMsg" class="small" style="margin-top:10px"></div>
+<div class="qr-box"><img src="payquickpay-qr.png" style="width:100%;max-width:280px;border-radius:12px" alt="PayQuickPay QR"><br><b>Scan & Pay</b><br><span class="small">UPI ID: <b>Q931947909@ybl</b><br>PAYQUICKPAY</span></div>
+<label>Amount</label><input id="addAmt" type="number" placeholder="Amount">
+<label>UTR Number</label><input id="addUTR" type="tel" maxlength="12" placeholder="UTR Number" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+<button class="btn" onclick="sendAddMoney()">Send Request</button><div id="addMsg" class="small" style="margin-top:10px"></div>
 </div>
 <button class="btn2" onclick="showCommissionTable()">Commission</button>
-<div id="commTable" style="display:none;margin-top:12px">
-<div class="table-wrap">
-<table>
-<thead><tr><th>Operator</th><th>Commission</th></tr></thead>
-<tbody>
+<div id="commTable" style="display:none;margin-top:12px"><div class="table-wrap"><table><thead><tr><th>Operator</th><th>Commission</th></tr></thead><tbody>
 <tr><td>J&#105;o Prepaid / Postpaid</td><td><b>0.60%</b></td></tr>
 <tr><td>A&#105;rtel Prepaid / Postpaid</td><td><b>1.10%</b></td></tr>
 <tr><td>V&#105; Prepaid</td><td><b>2.80%</b></td></tr>
@@ -91,324 +73,75 @@ body{background:#E5EAF1}
 <tr><td>T&#97;ta Sky</td><td><b>3.30%</b></td></tr>
 <tr><td>Sun Direct</td><td><b>3.10%</b></td></tr>
 <tr><td>Videocon D2H</td><td><b>3.90%</b></td></tr>
-</tbody>
-</table>
-</div>
-</div>
+</tbody></table></div></div>
 </div>
 <div class="card">
-<div class="tab-row">
-<button class="tab-btn on" id="tabMobile" onclick="showService('mobile')">Mobile Recharge</button>
-<button class="tab-btn" id="tabDTH" onclick="showService('dth')">DTH</button>
+<div class="tab-row"><button class="tab-btn on" id="tabMobile" onclick="showService('mobile')">Mobile Recharge</button><button class="tab-btn" id="tabDTH" onclick="showService('dth')">DTH</button></div>
+<div id="mobileBox"><h3 style="margin:0">Mobile Recharge</h3>
+<label>Mobile Number</label><input id="num" type="tel" maxlength="10" placeholder="Mobile Number" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+<label>Operator</label><select id="op" onchange="showComm()"><option value="" disabled selected>Choose Operator</option><option value="RC">J&#105;o Prepaid</option><option value="A">A&#105;rtel Prepaid</option><option value="V">V&#105; Prepaid</option><option value="BR">BSNL Prepaid - STV</option><option value="BT">BSNL Prepaid - Topup</option><option value="RCP">J&#105;o Postpaid</option><option value="AP">A&#105;rtel Postpaid</option></select>
+<label>Amount</label><input id="amt" type="number" placeholder="Amount" oninput="showComm()"><div id="commBox" class="comm" style="display:none"></div>
+<button class="btn" id="rechargeBtn" onclick="doRecharge()">Recharge Now</button><div id="msg" class="small" style="margin-top:10px"></div></div>
+<div id="dthBox" style="display:none"><h3 style="margin:0">DTH Recharge</h3>
+<label>VC / Subscriber ID</label><input id="dthNum" type="tel" placeholder="VC Number" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+<label>Operator</label><select id="dthOp" onchange="showDTHComm()"><option value="" disabled selected>Choose DTH Operator</option><option value="DTV">Dish TV</option><option value="ATV">A&#105;rtel DTH</option><option value="TTV">T&#97;ta Sky</option><option value="STV">Sun Direct</option><option value="VTV">Videocon D2H</option></select>
+<label>Amount</label><input id="dthAmt" type="number" placeholder="Amount" oninput="showDTHComm()"><div id="dthCommBox" class="comm" style="display:none"></div>
+<button class="btn" id="dthBtn" onclick="doDTHRecharge()">Recharge DTH Now</button><div id="dthMsg" class="small" style="margin-top:10px"></div></div>
 </div>
-<div id="mobileBox">
-<h3 style="margin:0">Mobile Recharge</h3>
-<label>Mobile Number</label>
-<input id="num" type="tel" maxlength="10" placeholder="Mobile Number" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
-<label>Operator</label>
-<select id="op" onchange="showComm()">
-<option value="" disabled selected>Choose Operator</option>
-<option value="RC">J&#105;o Prepaid</option>
-<option value="A">A&#105;rtel Prepaid</option>
-<option value="V">V&#105; Prepaid</option>
-<option value="BR">BSNL Prepaid - STV</option>
-<option value="BT">BSNL Prepaid - Topup</option>
-<option value="RCP">J&#105;o Postpaid</option>
-<option value="AP">A&#105;rtel Postpaid</option>
-</select>
-<label>Amount</label>
-<input id="amt" type="number" placeholder="Amount" oninput="showComm()">
-<div id="commBox" class="comm" style="display:none"></div>
-<button class="btn" id="rechargeBtn" onclick="doRecharge()">Recharge Now</button>
-<div id="msg" class="small" style="margin-top:10px"></div>
-</div>
-<div id="dthBox" style="display:none">
-<h3 style="margin:0">DTH Recharge</h3>
-<label>VC / Subscriber ID</label>
-<input id="dthNum" type="tel" placeholder="VC Number" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
-<label>Operator</label>
-<select id="dthOp" onchange="showDTHComm()">
-<option value="" disabled selected>Choose DTH Operator</option>
-<option value="DTV">Dish TV</option>
-<option value="ATV">A&#105;rtel DTH</option>
-<option value="TTV">T&#97;ta Sky</option>
-<option value="STV">Sun Direct</option>
-<option value="VTV">Videocon D2H</option>
-</select>
-<label>Amount</label>
-<input id="dthAmt" type="number" placeholder="Amount" oninput="showDTHComm()">
-<div id="dthCommBox" class="comm" style="display:none"></div>
-<button class="btn" id="dthBtn" onclick="doDTHRecharge()">Recharge DTH Now</button>
-<div id="dthMsg" class="small" style="margin-top:10px"></div>
-</div>
-</div>
-<div class="card">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">Recent History</h3><span class="small" id="histCount"></span></div>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Number</th><th>Amount</th><th>Commission</th><th>Status</th></tr></thead>
-<tbody id="hist"><tr><td colspan="4">Loading...</td></tr></tbody>
-</table>
-</div>
-<button class="btn2" id="histBtn" onclick="toggleHist()">Recharge History - View All</button>
-</div>
-<div class="card">
-<button class="btn2" onclick="toggleSetting()">Settings</button>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">Recent History</h3><span class="small" id="histCount"></span></div>
+<div class="table-wrap"><table><thead><tr><th>Number</th><th>Amount</th><th>Commission</th><th>Status</th></tr></thead><tbody id="hist"><tr><td colspan="4">Loading...</td></tr></tbody></table></div>
+<button class="btn2" id="histBtn" onclick="toggleHist()">Recharge History - View All</button></div>
+<div class="card"><button class="btn2" onclick="toggleSetting()">Settings</button>
 <div id="settingBox" style="display:none;margin-top:10px">
 <button class="btn3" onclick="showSet('pwd')">Change Password</button>
 <button class="btn3" onclick="showSet('profile')">My Profile</button>
 <button class="btn3" onclick="showSet('help')">Customer Care</button>
-<div id="setPwd" style="display:none;margin-top:12px">
-<label>Old Password</label>
-<input id="oldPass" type="password" placeholder="Old Password">
-<label>New Password</label>
-<input id="newPass" type="password" placeholder="New Password">
-<label>Confirm Password</label>
-<input id="confirmPass" type="password" placeholder="Confirm Password">
-<button class="btn" onclick="changePassword()">Change Password</button>
-<div id="pwdMsg" class="small" style="margin-top:10px"></div>
+<button class="btn3" onclick="showSet('complaint')">Complaint Box</button>
+<div id="setPwd" style="display:none;margin-top:12px"><label>Old Password</label><input id="oldPass" type="password" placeholder="Old Password"><label>New Password</label><input id="newPass" type="password" placeholder="New Password"><label>Confirm Password</label><input id="confirmPass" type="password" placeholder="Confirm Password"><button class="btn" onclick="changePassword()">Change Password</button><div id="pwdMsg" class="small" style="margin-top:10px"></div></div>
+<div id="setProfile" style="display:none;margin-top:12px"><div class="comm">Name: <b><span id="pName"></span></b><br>ID: <span id="pId"></span><br>Wallet: ₹ <b><span id="pWallet"></span></b></div></div>
+<div id="setHelp" style="display:none;margin-top:12px"><div class="comm">Customer Care: <b>8847889824</b><br>Mail: <b>Payquickpayofficial@gmail.com</b></div></div>
+<div id="setComplaint" style="display:none;margin-top:12px">
+<label>Complaint Type</label><div class="chips" id="typeChips"><div class="chip active" onclick="pickType('Recharge Failed',this)">Recharge Failed</div><div class="chip" onclick="pickType('Money Not Added',this)">Money Not Added</div><div class="chip" onclick="pickType('Commission Issue',this)">Commission Issue</div><div class="chip" onclick="pickType('Login Issue',this)">Login Issue</div></div>
+<label>Mobile / Number</label><input id="cNum" placeholder="Mobile / Transaction ID">
+<label>Amount</label><input id="cAmt" type="number" placeholder="Amount">
+<label>Complaint Details</label><textarea id="cMsg" rows="3" placeholder="Kon problem heichi? Details re lekha..."></textarea>
+<button class="btn" onclick="sendComplaint()">Complaint Send Kara</button><div id="cStatusMsg" class="small" style="margin-top:10px"></div>
+<div id="myComplaints" style="margin-top:12px"></div>
 </div>
-<div id="setProfile" style="display:none;margin-top:12px">
-<div class="comm">Name: <b><span id="pName"></span></b><br>ID: <span id="pId"></span><br>Wallet: ₹ <b><span id="pWallet"></span></b></div>
-</div>
-<div id="setHelp" style="display:none;margin-top:12px">
-<div class="comm">Customer Care: <b>8847889824</b><br>Mail: <b>Payquickpayofficial@gmail.com</b></div>
-</div>
-</div>
-</div>
+</div></div>
 <div class="bottom-bar"><button class="logout-btn" onclick="doLogout()">Logout</button></div>
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyCZCNT1ljpj-IIxDUCEHoAQPJFR2Zd7OOI",
-  authDomain: "payquickpay-487ef.firebaseapp.com",
-  projectId: "payquickpay-487ef",
-  storageBucket: "payquickpay-487ef.firebasestorage.app",
-  messagingSenderId: "368108778411",
-  appId: "1:368108778411:web:03dcbc47e46568d51b58ee"
-};
-var db = null;
-try{ if(typeof firebase!=='undefined' && firebase.initializeApp){ firebase.initializeApp(firebaseConfig); db = firebase.firestore(); } }catch(e){ db=null; }
-const API_URL = 'https://payquickpay-api.vercel.app/api/recharge';
-function getTotalRate(opCode){
-  if(opCode==='RC'||opCode==='RCP') return 0.008;
-  if(opCode==='A'||opCode==='AP') return 0.013;
-  if(opCode==='V') return 0.030;
-  if(opCode==='BR'||opCode==='BT') return 0.030;
-  if(opCode==='DTV') return 0.036;
-  if(opCode==='ATV') return 0.035;
-  if(opCode==='TTV') return 0.035;
-  if(opCode==='STV') return 0.033;
-  if(opCode==='VTV') return 0.041;
-  return 0;
-}
-function getRetailerRate(opCode){ return Math.max(0, getTotalRate(opCode) - 0.002); }
-function getDistRate(){ return 0.001; }
-function getAdminRate(){ return 0.001; }
-let userId = localStorage.getItem('userId');
-let userRole = localStorage.getItem('userRole');
-let userName = localStorage.getItem('userName');
-let walletBalance = 0;
-let allHist = [];
-let showAllHist = false;
-if(!userId || userRole !== 'retailer'){ window.location.href = '/'; }
-document.getElementById('userName').innerText = userName || '';
-document.getElementById('userEmail').innerText = userName || '';
-async function doLogout(){ localStorage.clear(); window.location.href = '/'; }
-function toggleAddMoney(){
-  var b=document.getElementById('addMoneyBox');
-  b.style.display = b.style.display==='none' ? 'block' : 'none';
-}
-async function sendAddMoney(){
-  var amt = parseFloat(document.getElementById('addAmt').value||0);
-  var utr = document.getElementById('addUTR').value.trim();
-  var msg = document.getElementById('addMsg');
-  if(amt<=0){ msg.innerText='Enter Amount'; return; }
-  if(utr.length<10){ msg.innerText='Enter Valid UTR'; return; }
-  try{
-    await db.collection('wallet_requests').add({
-      userId: userId, userName: userName, name: userName, role: 'Retailer',
-      amount: amt, utr: utr, note: 'UTR: '+utr, message: 'UTR: '+utr,
-      status: 'Pending', createdAt: new Date()
-    });
-    msg.innerText='Request Sent';
-    document.getElementById('addAmt').value=''; document.getElementById('addUTR').value='';
-  }catch(e){ msg.innerText='Failed - Try Again'; }
-}
-async function loadNotice(){
-  try{
-    let s = await db.collection('notices').orderBy('createdAt','desc').limit(5).get();
-    let arr = [];
-    s.forEach(doc=>{ let d=doc.data(); arr.push((d.title||'') + (d.message ? ' - ' + d.message : '')); });
-    if(arr.length>0) document.getElementById('noticeText').innerText = arr.join('  •  ');
-  }catch(e){}
-}
-function showCommissionTable(){
-  var t=document.getElementById('commTable');
-  if(t.style.display==='none'){ t.style.display='block'; } else { t.style.display='none'; }
-}
-function toggleSetting(){
-  var s=document.getElementById('settingBox');
-  if(s.style.display==='none'){ s.style.display='block'; } else { s.style.display='none'; }
-}
-function showSet(type){
-  document.getElementById('setPwd').style.display = type==='pwd' ? 'block' : 'none';
-  document.getElementById('setProfile').style.display = type==='profile' ? 'block' : 'none';
-  document.getElementById('setHelp').style.display = type==='help' ? 'block' : 'none';
-  if(type==='profile'){
-    document.getElementById('pName').innerText = userName || '';
-    document.getElementById('pId').innerText = userId || '';
-    document.getElementById('pWallet').innerText = walletBalance.toFixed(2);
-  }
-}
+const firebaseConfig={apiKey:"AIzaSyCZCNT1ljpj-IIxDUCEHoAQPJFR2Zd7OOI",authDomain:"payquickpay-487ef.firebaseapp.com",projectId:"payquickpay-487ef",storageBucket:"payquickpay-487ef.firebasestorage.app",messagingSenderId:"368108778411",appId:"1:368108778411:web:03dcbc47e46568d51b58ee"};
+var db=null; try{ if(typeof firebase!=='undefined' && firebase.initializeApp){ firebase.initializeApp(firebaseConfig); db=firebase.firestore(); } }catch(e){ db=null; }
+const API_URL='https://payquickpay-api.vercel.app/api/recharge';
+function round2(n){ return Math.round((Number(n)||0)*100)/100; }
+function getTotalRate(opCode){ if(opCode==='RC'||opCode==='RCP') return 0.008; if(opCode==='A'||opCode==='AP') return 0.013; if(opCode==='V') return 0.030; if(opCode==='BR'||opCode==='BT') return 0.030; if(opCode==='DTV') return 0.036; if(opCode==='ATV') return 0.035; if(opCode==='TTV') return 0.035; if(opCode==='STV') return 0.033; if(opCode==='VTV') return 0.041; return 0; }
+function getRetailerRate(opCode){ return Math.max(0, getTotalRate(opCode)-0.002); }
+function getDistRate(){ return 0.001; } function getAdminRate(){ return 0.001; }
+let userId=localStorage.getItem('userId'); let userRole=localStorage.getItem('userRole'); let userName=localStorage.getItem('userName'); let walletBalance=0; let allHist=[]; let showAllHist=false; let selComplaintType='Recharge Failed';
+if(!userId || userRole!=='retailer'){ window.location.href='/'; }
+document.getElementById('userName').innerText=userName||''; document.getElementById('userEmail').innerText=userName||'';
+async function doLogout(){ localStorage.clear(); window.location.href='/'; }
+function toggleAddMoney(){ var b=document.getElementById('addMoneyBox'); b.style.display=b.style.display==='none'?'block':'none'; }
+async function sendAddMoney(){ var amt=parseFloat(document.getElementById('addAmt').value||0); var utr=document.getElementById('addUTR').value.trim(); var msg=document.getElementById('addMsg'); if(amt<=0){ msg.innerText='Enter Amount'; return; } if(utr.length<10){ msg.innerText='Enter Valid UTR'; return; } try{ await db.collection('wallet_requests').add({userId:userId,userName:userName,name:userName,role:'Retailer',amount:amt,utr:utr,note:'UTR: '+utr,message:'UTR: '+utr,status:'Pending',createdAt:new Date()}); msg.innerText='Request Sent'; document.getElementById('addAmt').value=''; document.getElementById('addUTR').value=''; }catch(e){ msg.innerText='Failed - Try Again'; } }
+async function loadNotice(){ try{ let s=await db.collection('notices').orderBy('createdAt','desc').limit(5).get(); let arr=[]; s.forEach(doc=>{ let d=doc.data(); arr.push((d.title||'')+(d.message?' - '+d.message:'')); }); if(arr.length>0) document.getElementById('noticeText').innerText=arr.join('  •  '); }catch(e){} }
+function showCommissionTable(){ var t=document.getElementById('commTable'); t.style.display=t.style.display==='none'?'block':'none'; }
+function toggleSetting(){ var s=document.getElementById('settingBox'); s.style.display=s.style.display==='none'?'block':'none'; }
+function showSet(type){ document.getElementById('setPwd').style.display=type==='pwd'?'block':'none'; document.getElementById('setProfile').style.display=type==='profile'?'block':'none'; document.getElementById('setHelp').style.display=type==='help'?'block':'none'; document.getElementById('setComplaint').style.display=type==='complaint'?'block':'none'; if(type==='profile'){ document.getElementById('pName').innerText=userName||''; document.getElementById('pId').innerText=userId||''; document.getElementById('pWallet').innerText=round2(walletBalance).toFixed(2); } if(type==='complaint'){ loadMyComplaints(); } }
+function showService(s){ document.getElementById('mobileBox').style.display=s==='mobile'?'block':'none'; document.getElementById('dthBox').style.display=s==='dth'?'block':'none'; document.getElementById('tabMobile').classList.toggle('on',s==='mobile'); document.getElementById('tabDTH').classList.toggle('on',s==='dth'); }
+function pickType(t,el){ selComplaintType=t; document.querySelectorAll('.chip').forEach(e=>e.classList.remove('active')); el.classList.add('active'); }
+async function sendComplaint(){ let msg=document.getElementById('cMsg').value.trim(); let num=document.getElementById('cNum').value.trim(); let amt=document.getElementById('cAmt').value.trim(); if(!msg) return alert('Complaint details lekha'); try{ await db.collection('complaints').add({userId:userId,userName:userName,userRole:'Retailer',type:selComplaintType,number:num,amount:amt?Number(amt):0,message:msg,status:'Pending',createdAt:new Date()}); document.getElementById('cStatusMsg').innerText='Complaint send heigala! Admin dekhiba.'; document.getElementById('cMsg').value=''; loadMyComplaints(); }catch(e){ alert('Failed: '+e.message); } }
+async function loadMyComplaints(){ try{ let snap=await db.collection('complaints').orderBy('createdAt','desc').limit(10).get(); let h=''; snap.forEach(doc=>{ let d=doc.data(); if(d.userId!==userId) return; h+='<div class="comm" style="margin-top:8px"><b>'+(d.type||'')+'</b> - '+(d.status||'Pending')+'<br>'+(d.message||'')+(d.reply?'<br><b>Admin Reply:</b> '+d.reply:'')+'</div>'; }); document.getElementById('myComplaints').innerHTML=h||'<div class="small">No complaints yet</div>'; }catch(e){} }
 async function sha256(str){ const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)); return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join(''); }
-async function changePassword(){
-  var oldP=document.getElementById('oldPass').value;
-  var np=document.getElementById('newPass').value;
-  var cp=document.getElementById('confirmPass').value;
-  var msg=document.getElementById('pwdMsg');
-  if(!oldP){ msg.innerText='Enter Old Password'; return; }
-  if(np.length < 4){ msg.innerText='Password minimum 4 character'; return; }
-  if(np!==cp){ msg.innerText='Password Not Match'; return; }
-  if(!db){ msg.innerText='Try again'; return; }
-  try{
-    var doc=await db.collection('retailers').doc(userId).get();
-    if(!doc.exists){ msg.innerText='User Not Found'; return; }
-    var data=doc.data();
-    var oldHash=await sha256(oldP);
-    if(data.passwordHash!==oldHash && data.password!==oldHash){ msg.innerText='Old Password Wrong'; return; }
-    var hp = await sha256(np);
-    await db.collection('retailers').doc(userId).update({ passwordHash: hp });
-    msg.innerText='Password Changed';
-    document.getElementById('oldPass').value=''; document.getElementById('newPass').value=''; document.getElementById('confirmPass').value='';
-  }catch(e){ msg.innerText='Update failed. Try again.'; }
-}
-async function loadWallet(){ if(!db) return;
-  let doc = await db.collection('retailers').doc(userId).get();
-  if(doc.exists){ walletBalance = parseFloat(doc.data().wallet || 0); document.getElementById('wallet').innerText = walletBalance.toFixed(2); }
-}
-function showComm(){
-  let amount = parseFloat(document.getElementById('amt').value || 0);
-  let opCode = document.getElementById('op').value;
-  let box = document.getElementById('commBox');
-  if(amount > 0 && opCode){
-    let comm = amount * getRetailerRate(opCode);
-    let payable = amount - comm;
-    box.style.display = 'block';
-    box.innerHTML = `Commission: <b>₹ ${comm.toFixed(2)}</b> | Payable: <b>₹ ${payable.toFixed(2)}</b>`;
-  } else { box.style.display = 'none'; }
-}
-async function splitCommission(amount, opCode, number, opText, status, orderid, raw){
-  let retailerComm = amount * getRetailerRate(opCode);
-  let distComm = amount * getDistRate();
-  let adminComm = amount * getAdminRate();
-  let payable = amount - retailerComm;
-  let distId = null;
-  try{
-    let rDoc = await db.collection('retailers').doc(userId).get();
-    if(rDoc.exists && rDoc.data().distributorId) distId = rDoc.data().distributorId;
-  }catch(e){}
-  await db.collection('recharges').add({ userId, userName, number, operator: opText, operatorcode: opCode, amount, commission: retailerComm, distributorCommission: distComm, adminCommission: adminComm, distributorId: distId || '', payable, status, orderid: orderid || '', raw: raw || '', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-  return { retailerComm, distComm, adminComm, payable, distId };
-}
-async function doRecharge(){
-  let number = document.getElementById('num').value.trim();
-  let opCode = document.getElementById('op').value;
-  let opText = document.getElementById('op').options[document.getElementById('op').selectedIndex].text;
-  let amount = parseFloat(document.getElementById('amt').value || 0);
-  let msg = document.getElementById('msg');
-  let btn = document.getElementById('rechargeBtn');
-  if(!opCode){ msg.innerText = 'Select Operator'; return; }
-  if(number.length !== 10){ msg.innerText = 'Enter valid 10 digit number'; return; }
-  if(amount <= 0){ msg.innerText = 'Enter valid amount'; return; }
-  let retailerComm = amount * getRetailerRate(opCode);
-  let payable = amount - retailerComm;
-  if(walletBalance < payable){ msg.innerText = 'Insufficient wallet balance'; return; }
-  btn.disabled = true; btn.innerText = 'Processing...'; msg.innerText = '';
-  try{
-    let res = await fetch(API_URL, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ number, operatorcode: opCode, amount, orderid: 'PQ' + Date.now() }) });
-    let data = await res.json();
-    if(data.status === 'Success' || data.status === 'Pending' || data.success === true){
-      let s = await splitCommission(amount, opCode, number, opText, data.status || 'Success', data.orderid || '', '');
-      await db.collection('retailers').doc(userId).update({ wallet: firebase.firestore.FieldValue.increment(-s.payable) });
-      if(s.distId && s.distComm > 0){ await db.collection('distributors').doc(s.distId).update({ wallet: firebase.firestore.FieldValue.increment(s.distComm) }).catch(()=>{}); }
-      msg.innerText = 'Recharge ' + (data.status || 'Success');
-      document.getElementById('amt').value = ''; showComm(); await loadWallet(); await loadHist();
-    } else {
-      await splitCommission(amount, opCode, number, opText, 'Failed', '', data.message || '');
-      msg.innerText = 'Failed: ' + (data.message || 'Try again'); await loadHist();
-    }
-  }catch(e){ msg.innerText = 'Network error. Try again.'; }
-  btn.disabled = false; btn.innerText = 'Recharge Now';
-}
-function renderHist(){
-  let list = showAllHist ? allHist : allHist.slice(0,5);
-  let h = '';
-  list.forEach(d => {
-    let cls = d.status === 'Success' ? 'success' : (d.status === 'Failed' ? 'failed' : 'pending');
-    let st = d.status || 'Success';
-    if(st.length>12) st = 'Failed';
-    h += `<tr><td>${d.number}<br><small>${d.operator || ''}</small></td><td>₹ ${d.amount}</td><td>₹ ${(d.commission || 0).toFixed(2)}</td><td><span class="badge ${cls}">${st}</span></td></tr>`;
-  });
-  document.getElementById('hist').innerHTML = h || '<tr><td colspan="4">No records</td></tr>';
-  document.getElementById('histCount').innerText = showAllHist ? 'Showing All ('+allHist.length+')' : 'Last 5';
-  document.getElementById('histBtn').innerText = showAllHist ? 'Show Less' : 'Recharge History - View All ('+allHist.length+')';
-}
-function toggleHist(){ showAllHist = !showAllHist; renderHist(); }
-async function loadHist(){ if(!db) return;
-  try{
-    let s = await db.collection('recharges').where('userId','==',userId).limit(100).get();
-    let arr = []; s.forEach(doc => arr.push(doc.data()));
-    arr.sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-    allHist = arr;
-    renderHist();
-  }catch(e){ document.getElementById('hist').innerHTML = '<tr><td colspan="4">Unable to load history</td></tr>'; }
-}
-function showService(type){
-  var m=document.getElementById('mobileBox'); var d=document.getElementById('dthBox');
-  var tm=document.getElementById('tabMobile'); var td=document.getElementById('tabDTH');
-  if(type==='dth'){ if(m) m.style.display='none'; if(d) d.style.display='block'; if(tm) tm.classList.remove('on'); if(td) td.classList.add('on'); }
-  else { if(m) m.style.display='block'; if(d) d.style.display='none'; if(tm) tm.classList.add('on'); if(td) td.classList.remove('on'); }
-}
-function showDTHComm(){
-  var amount=parseFloat(document.getElementById('dthAmt').value||0);
-  var opCode=document.getElementById('dthOp').value;
-  var box=document.getElementById('dthCommBox');
-  if(amount>0 && opCode){
-    var comm=amount*getRetailerRate(opCode); var payable=amount-comm;
-    box.style.display='block'; box.innerHTML=`Commission: <b>₹ ${comm.toFixed(2)}</b> | Payable: <b>₹ ${payable.toFixed(2)}</b>`;
-  } else { box.style.display='none'; }
-}
-async function doDTHRecharge(){
-  var number=document.getElementById('dthNum').value.trim();
-  var opCode=document.getElementById('dthOp').value;
-  var opText=document.getElementById('dthOp').options[document.getElementById('dthOp').selectedIndex].text;
-  var amount=parseFloat(document.getElementById('dthAmt').value||0);
-  var msg=document.getElementById('dthMsg');
-  var btn=document.getElementById('dthBtn');
-  if(!opCode){ msg.innerText='Select Operator'; return; }
-  if(number.length<6){ msg.innerText='Enter valid VC Number'; return; }
-  if(amount<=0){ msg.innerText='Enter valid amount'; return; }
-  var retailerComm=amount*getRetailerRate(opCode);
-  var payable=amount-retailerComm;
-  if(walletBalance<payable){ msg.innerText='Insufficient wallet balance'; return; }
-  btn.disabled=true; btn.innerText='Processing...'; msg.innerText='';
-  try{
-    let res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number,operatorcode:opCode,amount,orderid:'PQ'+Date.now()})});
-    let data=await res.json();
-    if(data.status==='Success'||data.status==='Pending'||data.success===true){
-      let s=await splitCommission(amount,opCode,number,opText,data.status||'Success',data.orderid||'','');
-      await db.collection('retailers').doc(userId).update({wallet:firebase.firestore.FieldValue.increment(-s.payable)});
-      if(s.distId && s.distComm>0){ await db.collection('distributors').doc(s.distId).update({wallet:firebase.firestore.FieldValue.increment(s.distComm)}).catch(()=>{}); }
-      msg.innerText='Recharge '+(data.status||'Success');
-      document.getElementById('dthAmt').value=''; showDTHComm(); await loadWallet(); await loadHist();
-    } else {
-      await splitCommission(amount,opCode,number,opText,'Failed','',data.message||'');
-      msg.innerText='Failed: '+(data.message||'Try again'); await loadHist();
-    }
-  }catch(e){ msg.innerText='Network error. Try again.'; }
-  btn.disabled=false; btn.innerText='Recharge DTH Now';
-}
+async function changePassword(){ var oldP=document.getElementById('oldPass').value; var np=document.getElementById('newPass').value; var cp=document.getElementById('confirmPass').value; var msg=document.getElementById('pwdMsg'); if(!oldP){ msg.innerText='Enter Old Password'; return; } if(np.length<4){ msg.innerText='Password minimum 4 character'; return; } if(np!==cp){ msg.innerText='Password Not Match'; return; } if(!db){ msg.innerText='Try again'; return; } try{ var doc=await db.collection('retailers').doc(userId).get(); if(!doc.exists){ msg.innerText='User Not Found'; return; } var data=doc.data(); var oldHash=await sha256(oldP); if(data.passwordHash!==oldHash && data.password!==oldHash){ msg.innerText='Old Password Wrong'; return; } var hp=await sha256(np); await db.collection('retailers').doc(userId).update({passwordHash:hp}); msg.innerText='Password Changed'; document.getElementById('oldPass').value=''; document.getElementById('newPass').value=''; document.getElementById('confirmPass').value=''; }catch(e){ msg.innerText='Update failed. Try again.'; } }
+async function loadWallet(){ if(!db) return; let doc=await db.collection('retailers').doc(userId).get(); if(doc.exists){ walletBalance=round2(doc.data().wallet||0); document.getElementById('wallet').innerText=walletBalance.toFixed(2); } }
+function showComm(){ let amount=parseFloat(document.getElementById('amt').value||0); let opCode=document.getElementById('op').value; let box=document.getElementById('commBox'); if(amount>0 && opCode){ let comm=round2(amount*getRetailerRate(opCode)); let payable=round2(amount-comm); box.style.display='block'; box.innerHTML='Commission: <b>Rs '+comm.toFixed(2)+'</b> | Payable: <b>Rs '+payable.toFixed(2)+'</b>'; } else { box.style.display='none'; } }
+function showDTHComm(){ let amount=parseFloat(document.getElementById('dthAmt').value||0); let opCode=document.getElementById('dthOp').value; let box=document.getElementById('dthCommBox'); if(amount>0 && opCode){ let comm=round2(amount*getRetailerRate(opCode)); let payable=round2(amount-comm); box.style.display='block'; box.innerHTML='Commission: <b>Rs '+comm.toFixed(2)+'</b> | Payable: <b>Rs '+payable.toFixed(2)+'</b>'; } else { box.style.display='none'; } }
+async function splitCommission(amount,opCode,number,opText,status,orderid,raw){ let retailerComm=round2(amount*getRetailerRate(opCode)); let distComm=round2(amount*getDistRate()); let adminComm=round2(amount*getAdminRate()); let payable=round2(amount-retailerComm); let distId=null; try{ let rDoc=await db.collection('retailers').doc(userId).get(); if(rDoc.exists && rDoc.data().distributorId) distId=rDoc.data().distributorId; }catch(e){} await db.collection('recharges').add({userId,userName,number,operator:opText,operatorcode:opCode,amount,commission:retailerComm,distributorCommission:distComm,adminCommission:adminComm,distributorId:distId||'',payable,status,orderid:orderid||'',raw:raw||'',createdAt:firebase.firestore.FieldValue.serverTimestamp()}); return {retailerComm,distComm,adminComm,payable,distId}; }
+async function doRecharge(){ let number=document.getElementById('num').value.trim(); let opCode=document.getElementById('op').value; let opText=document.getElementById('op').options[document.getElementById('op').selectedIndex].text; let amount=parseFloat(document.getElementById('amt').value||0); let msg=document.getElementById('msg'); let btn=document.getElementById('rechargeBtn'); if(!opCode){ msg.innerText='Select Operator'; return; } if(number.length!==10){ msg.innerText='Enter valid 10 digit number'; return; } if(amount<=0){ msg.innerText='Enter valid amount'; return; } let retailerComm=round2(amount*getRetailerRate(opCode)); let payable=round2(amount-retailerComm); if(walletBalance<payable){ msg.innerText='Insufficient wallet balance'; return; } btn.disabled=true; btn.innerText='Processing...'; msg.innerText=''; try{ let res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number,operatorcode:opCode,amount,orderid:'PQ'+Date.now()})}); let data=await res.json(); if(data.status==='Success'||data.status==='Pending'||data.success===true){ let s=await splitCommission(amount,opCode,number,opText,data.status||'Success',data.orderid||'',''); await db.collection('retailers').doc(userId).update({wallet:firebase.firestore.FieldValue.increment(-s.payable)}); if(s.distId && s.distComm>0){ await db.collection('distributors').doc(s.distId).update({wallet:firebase.firestore.FieldValue.increment(s.distComm)}).catch(()=>{}); } msg.innerText='Recharge '+(data.status||'Success'); document.getElementById('amt').value=''; showComm(); await loadWallet(); await loadHist(); } else { await splitCommission(amount,opCode,number,opText,'Failed','',data.message||''); msg.innerText='Failed: '+(data.message||'Try again'); await loadHist(); } }catch(e){ msg.innerText='Network error. Try again.'; } btn.disabled=false; btn.innerText='Recharge Now'; }
+async function doDTHRecharge(){ let number=document.getElementById('dthNum').value.trim(); let opCode=document.getElementById('dthOp').value; let opText=document.getElementById('dthOp').options[document.getElementById('dthOp').selectedIndex].text; let amount=parseFloat(document.getElementById('dthAmt').value||0); let msg=document.getElementById('dthMsg'); let btn=document.getElementById('dthBtn'); if(!opCode){ msg.innerText='Select Operator'; return; } if(!number){ msg.innerText='Enter VC Number'; return; } if(amount<=0){ msg.innerText='Enter valid amount'; return; } let payable=round2(amount-round2(amount*getRetailerRate(opCode))); if(walletBalance<payable){ msg.innerText='Insufficient wallet balance'; return; } btn.disabled=true; btn.innerText='Processing...'; try{ let res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number,operatorcode:opCode,amount,orderid:'PQ'+Date.now()})}); let data=await res.json(); if(data.status==='Success'||data.status==='Pending'||data.success===true){ let s=await splitCommission(amount,opCode,number,opText,data.status||'Success',data.orderid||'',''); await db.collection('retailers').doc(userId).update({wallet:firebase.firestore.FieldValue.increment(-s.payable)}); if(s.distId && s.distComm>0){ await db.collection('distributors').doc(s.distId).update({wallet:firebase.firestore.FieldValue.increment(s.distComm)}).catch(()=>{}); } msg.innerText='DTH Recharge '+(data.status||'Success'); await loadWallet(); await loadHist(); } else { await splitCommission(amount,opCode,number,opText,'Failed','',data.message||''); msg.innerText='Failed: '+(data.message||'Try again'); await loadHist(); } }catch(e){ msg.innerText='Network error. Try again.'; } btn.disabled=false; btn.innerText='Recharge DTH Now'; }
+function renderHist(){ let list=showAllHist?allHist:allHist.slice(0,5); let h=''; list.forEach(d=>{ let cls=d.status==='Success'?'success':(d.status==='Failed'?'failed':'pending'); let st=d.status||'Success'; if(st.length>12) st='Failed'; h+='<tr><td>'+d.number+'<br><small>'+(d.operator||'')+'</small></td><td>Rs '+d.amount+'</td><td>Rs '+round2(d.commission||0).toFixed(2)+'</td><td><span class="badge '+cls+'">'+st+'</span></td></tr>'; }); document.getElementById('hist').innerHTML=h||'<tr><td colspan="4">No records</td></tr>'; document.getElementById('histCount').innerText=showAllHist?'Showing All ('+allHist.length+')':'Last 5'; document.getElementById('histBtn').innerText=showAllHist?'Show Less':'Recharge History - View All ('+allHist.length+')'; }
+function toggleHist(){ showAllHist=!showAllHist; renderHist(); }
+async function loadHist(){ if(!db) return; try{ let snap=await db.collection('recharges').where('userId','==',userId).orderBy('createdAt','desc').limit(50).get(); allHist=[]; snap.forEach(doc=>{ allHist.push(doc.data()); }); renderHist(); }catch(e){ try{ let snap=await db.collection('recharges').orderBy('createdAt','desc').limit(50).get(); allHist=[]; snap.forEach(doc=>{ let d=doc.data(); if(d.userId===userId) allHist.push(d); }); renderHist(); }catch(e2){} } }
 loadWallet(); loadHist(); loadNotice();
-</script>
-</body>
-</html>
+</script></body></html>
