@@ -36,12 +36,36 @@ th,td{padding:10px 8px;border-bottom:1px solid #EEF2F7;text-align:left}th{color:
 .plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .plan-btn{border:1.5px solid #D0D9E6;border-radius:10px;padding:10px 4px;background:#F8FAFC;font-weight:800;color:#0F2A5C;cursor:pointer;font-size:15px}
 .plan-btn.on{background:#0F2A5C;color:#fff}.plan-note{font-size:11px;color:#6B7A90;margin-top:8px}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,42,92,.55);z-index:10000;align-items:center;justify-content:center;padding:18px}
+.modal{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 14px;color:#0F2A5C;font-size:18px}
+.modal-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #EEF2F7;font-size:14px}
+.modal-row span{color:#6B7A90}.modal-btns{display:flex;gap:10px;margin-top:18px}
+.modal-btns button{flex:1;padding:13px;border-radius:10px;border:0;font-weight:700;font-size:15px;cursor:pointer}
+.btn-cancel{background:#EEF2F7;color:#0F2A5C}.btn-confirm{background:linear-gradient(135deg,#FF7A00,#FF3D00);color:#fff}
+
+/* PRO DESIGN */
+body{background:linear-gradient(180deg,#E8EEF7,#F6F8FC)}
+.card{border-radius:20px;box-shadow:0 10px 30px rgba(15,42,92,.10);border:1px solid #E6ECF5}
+.wallet{font-size:32px;letter-spacing:.3px}
+.btn{border-radius:14px;padding:15px}.btn2,.btn3{border-radius:14px}
+input,select,textarea{border-radius:14px;padding:14px}
+.plan-btn{border-radius:14px;padding:13px 6px;box-shadow:0 4px 12px rgba(15,42,92,.06)}
+.tab-btn{border-radius:14px}.chip{border-radius:14px;padding:12px 8px}
+.avatar{width:76px;height:76px;border-radius:50%;margin:4px auto 10px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:#fff;background:linear-gradient(135deg,#0F2A5C,#2563EB);box-shadow:0 10px 24px rgba(37,99,235,.35);border:4px solid #DBEAFE}
+.profile-card{text-align:center;background:linear-gradient(180deg,#F8FAFF,#fff);border:1px solid #E6ECF5;border-radius:18px;padding:20px 14px}
+.profile-name{font-size:20px;font-weight:800;color:#0F2A5C}
+.profile-role{display:inline-block;margin-top:6px;background:#E8F0FE;color:#1A4A9A;font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px}
+.profile-id{margin-top:12px;font-size:15px;font-weight:800;letter-spacing:1px;color:#FF3D00}
+.profile-wallet{margin-top:14px;background:#0F2A5C;color:#fff;border-radius:14px;padding:14px;font-size:15px}
+.profile-wallet b{font-size:22px}
+
 @media(max-width:380px){.card{padding:14px;width:calc(100% - 16px);margin:10px auto}.wallet{font-size:22px}}
 </style></head><body>
 <div class="top"><b>PayQuickPay</b><span class="top-user"><span id="userEmail"></span></span></div>
 <div class="notice-bar"><div class="notice-text" id="noticeText">Welcome to PayQuickPay</div></div>
 
-<div class="card">
+<div class="card" id="walletCard">
 <div class="small">Wallet Balance - <span id="userName"></span></div>
 <div class="wallet">₹ <span id="wallet">0.00</span></div>
 <button class="btn2" onclick="toggleAddMoney()">Add Money</button>
@@ -62,7 +86,7 @@ th,td{padding:10px 8px;border-bottom:1px solid #EEF2F7;text-align:left}th{color:
 <tr><td>Videocon D2H</td><td><b>3.90%</b></td></tr>
 </tbody></table></div></div></div>
 
-<div class="card">
+<div class="card" id="rechargeCard">
 <div class="tab-row"><button class="tab-btn on" id="tabMobile" onclick="showService('mobile')">Mobile Recharge</button><button class="tab-btn" id="tabDTH" onclick="showService('dth')">DTH</button></div>
 <div id="mobileBox"><h3 style="margin:0">Mobile Recharge</h3>
 <label>Mobile Number</label>
@@ -90,12 +114,12 @@ th,td{padding:10px 8px;border-bottom:1px solid #EEF2F7;text-align:left}th{color:
 <button class="btn" id="dthBtn" onclick="doDTHRecharge()">Recharge DTH Now</button>
 <div id="dthMsg" class="small" style="margin-top:10px"></div></div></div>
 
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Recent History</h3><span class="small" id="histCount"></span></div>
+<div class="card" id="historyCard"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Recent History</h3><span class="small" id="histCount"></span></div>
 <div class="table-wrap"><table><thead><tr><th>Number</th><th>Amount</th><th>Commission</th><th>Status</th></tr></thead>
 <tbody id="hist"><tr><td colspan="4">Loading transactions...</td></tr></tbody></table></div>
 <button class="btn2" id="histBtn" onclick="toggleHist()">Recharge History - View All</button></div>
 
-<div class="card"><button class="btn2" onclick="toggleSetting()">Settings</button>
+<div class="card" id="settingsCard"><button class="btn2" onclick="toggleSetting()">Settings</button>
 <div id="settingBox" style="display:none;margin-top:10px">
 <button class="btn3" onclick="showSet('pwd')">Change Password</button>
 <button class="btn3" onclick="showSet('profile')">My Profile</button>
@@ -104,7 +128,12 @@ th,td{padding:10px 8px;border-bottom:1px solid #EEF2F7;text-align:left}th{color:
 <div id="setPwd" style="display:none;margin-top:12px"><label>Old Password</label><input id="oldPass" type="password">
 <label>New Password</label><input id="newPass" type="password"><label>Confirm Password</label><input id="confirmPass" type="password">
 <button class="btn" onclick="changePassword()">Change Password</button><div id="pwdMsg" class="small" style="margin-top:10px"></div></div>
-<div id="setProfile" style="display:none;margin-top:12px"><div class="comm">Name: <b><span id="pName"></span></b><br>ID: <span id="pId"></span><br>Wallet: ₹ <b><span id="pWallet"></span></b></div></div>
+<div id="setProfile" style="display:none;margin-top:12px"><div class="profile-card">
+<div class="avatar" id="pAvatar">P</div><div class="profile-name" id="pName"></div>
+<div><span class="profile-role">RETAILER</span></div>
+<div class="profile-id" id="pId">PQPR-</div>
+<div class="profile-wallet">Wallet Balance<br><b>₹ <span id="pWallet"></span></b></div><button class="btn" onclick="doLogout()">Logout</button>
+</div></div>
 <div id="setHelp" style="display:none;margin-top:12px"><div class="comm">Customer Care: <b>8847889824</b><br>Mail: <b>Payquickpayofficial@gmail.com</b></div></div>
 <div id="setComplaint" style="display:none;margin-top:12px">
 <label>Complaint Type</label><div class="chips">
@@ -112,12 +141,22 @@ th,td{padding:10px 8px;border-bottom:1px solid #EEF2F7;text-align:left}th{color:
 <div class="chip" onclick="pickType('Money Not Added',this)">Money Not Added</div>
 <div class="chip" onclick="pickType('Commission Issue',this)">Commission Issue</div>
 <div class="chip" onclick="pickType('Login Issue',this)">Login Issue</div></div>
-<label>Mobile / Number</label><input id="cNum" placeholder="Mobile / Transaction ID">
-<label>Amount</label><input id="cAmt" type="number" placeholder="Amount">
+<label id="cNumLabel">Mobile Number</label><input id="cNum" placeholder="Enter mobile number">
+<div id="cAmtWrap"><label id="cAmtLabel">Amount</label><input id="cAmt" type="number" placeholder="Enter amount"></div><div id="cExtraWrap"><label id="cExtraLabel">Transaction Date</label><input id="cExtra" placeholder="e.g. 17-12-2026"></div>
 <label>Complaint Details</label><textarea id="cMsg" rows="3" placeholder="Describe your issue in detail..."></textarea>
 <button class="btn" onclick="sendComplaint()">Submit Complaint</button>
 <div id="cStatusMsg" class="small" style="margin-top:10px"></div><div id="myComplaints" style="margin-top:12px"></div>
 </div></div></div>
+<div class="modal-bg" id="confirmModal"><div class="modal">
+<h3>Confirm Recharge</h3>
+<div class="modal-row"><span>Number</span><b id="cfNumber"></b></div>
+<div class="modal-row"><span>Operator</span><b id="cfOperator"></b></div>
+<div class="modal-row"><span>Amount</span><b id="cfAmount"></b></div>
+<div class="modal-row"><span>Commission</span><b id="cfComm"></b></div>
+<div class="modal-row"><span>Payable</span><b id="cfPayable"></b></div>
+<div class="modal-btns"><button class="btn-cancel" onclick="closeConfirm()">Cancel</button>
+<button class="btn-confirm" onclick="confirmRecharge()">Confirm</button></div>
+</div></div>
 <div class="bottom-bar"><button class="logout-btn" onclick="doLogout()">Logout</button></div>
 
 <script>
@@ -131,6 +170,7 @@ let userId=localStorage.getItem('userId'),userRole=localStorage.getItem('userRol
 let walletBalance=0,allHist=[],showAllHist=false,selComplaintType='Recharge Failed';
 if(!userId||userRole!=='retailer'){window.location.href='/';}
 document.getElementById('userName').innerText=userName||'';document.getElementById('userEmail').innerText=userName||'';
+
 function doLogout(){localStorage.clear();window.location.href='/';}
 function toggleAddMoney(){var b=document.getElementById('addMoneyBox');b.style.display=b.style.display==='none'?'block':'none';}
 async function sendAddMoney(){var amt=parseFloat(document.getElementById('addAmt').value||0),utr=document.getElementById('addUTR').value.trim(),msg=document.getElementById('addMsg');
@@ -143,14 +183,22 @@ if(a.length)document.getElementById('noticeText').innerText=a.join('  •  ');}c
 function showCommissionTable(){var t=document.getElementById('commTable');t.style.display=t.style.display==='none'?'block':'none';}
 function toggleSetting(){var s=document.getElementById('settingBox');s.style.display=s.style.display==='none'?'block':'none';}
 function showSet(t){['pwd','profile','help','complaint'].forEach(x=>document.getElementById('set'+x.charAt(0).toUpperCase()+x.slice(1)).style.display=t===x?'block':'none');
-if(t==='profile'){pName.innerText=userName||'';pId.innerText=userId||'';pWallet.innerText=round2(walletBalance).toFixed(2);}
+if(t==='profile'){pName.innerText=userName||'Retailer';pAvatar.innerText=(userName||'P').trim().charAt(0).toUpperCase();pWallet.innerText=round2(walletBalance).toFixed(2);loadRetailerSerialId();}
 if(t==='complaint')loadMyComplaints();}
 function showService(s){mobileBox.style.display=s==='mobile'?'block':'none';dthBox.style.display=s==='dth'?'block':'none';
 tabMobile.classList.toggle('on',s==='mobile');tabDTH.classList.toggle('on',s==='dth');}
-function pickType(t,el){selComplaintType=t;document.querySelectorAll('.chip').forEach(e=>e.classList.remove('active'));el.classList.add('active');}
+function pickType(t,el){selComplaintType=t;document.querySelectorAll('.chip').forEach(e=>e.classList.remove('active'));el.classList.add('active');
+let cfg={
+'Recharge Failed':['Mobile Number','Enter mobile number',true,'Amount','Transaction Date','e.g. 17-12-2026'],
+'Money Not Added':['UTR Number','Enter UTR number',true,'Amount','Payment Date','e.g. 17-12-2026'],
+'Commission Issue':['Mobile Number','Enter mobile number',true,'Recharge Amount','Expected Commission','e.g. Rs 5'],
+'Login Issue':['Username / Mobile Number','Enter username or mobile number',false,'','Device / App','e.g. Android App']
+}[t];
+cNumLabel.innerText=cfg[0];cNum.placeholder=cfg[1];cAmtWrap.style.display=cfg[2]?'block':'none';
+cAmtLabel.innerText=cfg[3];cExtraLabel.innerText=cfg[4];cExtra.placeholder=cfg[5];}
 async function sendComplaint(){let m=cMsg.value.trim();if(!m)return alert('Please enter complaint details');
-try{await db.collection('complaints').add({userId:userId,userName:userName,userRole:'Retailer',type:selComplaintType,number:cNum.value.trim(),amount:cAmt.value?Number(cAmt.value):0,message:m,status:'Pending',createdAt:new Date()});
-cStatusMsg.innerText='Complaint submitted successfully. Our team will review it.';cMsg.value='';loadMyComplaints();}catch(e){alert('Failed: '+e.message);}}
+try{await db.collection('complaints').add({userId:userId,userName:userName,userRole:'Retailer',type:selComplaintType,number:cNum.value.trim(),amount:cAmt.value?Number(cAmt.value):0,message:m,detail:(cExtraLabel.innerText+': '+cExtra.value.trim()),status:'Pending',createdAt:new Date()});
+cStatusMsg.innerText='Complaint submitted successfully. Our team will review it.';cMsg.value='';cNum.value='';cAmt.value='';cExtra.value='';loadMyComplaints();}catch(e){alert('Failed: '+e.message);}}
 async function loadMyComplaints(){try{let snap=await db.collection('complaints').orderBy('createdAt','desc').limit(10).get(),h='';
 snap.forEach(doc=>{let d=doc.data();if(d.userId!==userId)return;
 h+='<div class="comm" style="margin-top:8px"><b>'+(d.type||'')+'</b> - '+(d.status||'Pending')+'<br>'+(d.message||'')+(d.reply?'<br><b>Admin Reply:</b> '+d.reply:'')+'</div>';});
@@ -164,6 +212,22 @@ try{var doc=await db.collection('retailers').doc(userId).get();if(!doc.exists){m
 var d=doc.data(),oh=await sha256(o);if(d.passwordHash!==oh&&d.password!==oh){msg.innerText='Old Password Wrong';return;}
 await db.collection('retailers').doc(userId).update({passwordHash:await sha256(n)});
 msg.innerText='Password Changed';oldPass.value=newPass.value=confirmPass.value='';}catch(e){msg.innerText='Update failed. Try again.';}}
+
+async function loadRetailerSerialId(){
+ try{
+  let myDoc=await db.collection('retailers').doc(userId).get();
+  if(myDoc.exists){let d=myDoc.data();
+   if(d.retailerSerialId){pId.innerText=d.retailerSerialId;return;}
+   if(d.serialNo){pId.innerText='PQPR'+d.serialNo;return;}}
+  let snap=await db.collection('retailers').get();let arr=[];
+  snap.forEach(doc=>{let d=doc.data();let t=0;
+   try{t=d.createdAt&&d.createdAt.toMillis?d.createdAt.toMillis():(d.createdAt?new Date(d.createdAt).getTime():0);}catch(e){}
+   arr.push({id:doc.id,t:t||0});});
+  arr.sort((a,b)=>(a.t-b.t)||a.id.localeCompare(b.id));
+  let idx=arr.findIndex(x=>x.id===userId);
+  pId.innerText='PQPR'+(idx>=0?idx+1:1);
+ }catch(e){pId.innerText='PQPR1';}
+}
 async function loadWallet(){if(!db)return;let doc=await db.collection('retailers').doc(userId).get();
 if(doc.exists){walletBalance=round2(doc.data().wallet||0);document.getElementById('wallet').innerText=walletBalance.toFixed(2);}}
 function commHTML(amount,code){let comm=round2(amount*getRetailerRate(code));return 'Commission: <b>Rs '+comm.toFixed(2)+'</b> | Payable: <b>Rs '+round2(amount-comm).toFixed(2)+'</b>';}
@@ -198,6 +262,10 @@ if(code){op.value=code;detectBox.innerHTML='Operator Detected: <b>'+opName(code)
 else detectBox.innerHTML='<span style="color:#92400E">Operator could not be detected. Please select manually.</span>';
 showComm();showPlans();}
 
+let pendingRecharge=null;
+function closeConfirm(){confirmModal.style.display='none';pendingRecharge=null;}
+async function confirmRecharge(){let p=pendingRecharge;confirmModal.style.display='none';pendingRecharge=null;
+if(p)await recharge(p.number,p.sel,p.amtId,p.msgId,p.btnId,p.isMobile,true);}
 async function splitCommission(amount,code,number,text,status,orderid,raw){
 let rc=round2(amount*getRetailerRate(code)),dc=round2(amount*0.001),ac=round2(amount*0.001),pay=round2(amount-rc),distId=null;
 try{let d=await db.collection('retailers').doc(userId).get();if(d.exists&&d.data().distributorId)distId=d.data().distributorId;}catch(e){}
@@ -207,7 +275,7 @@ orderid:orderid||'',raw:raw||'',createdAt:firebase.firestore.FieldValue.serverTi
 return{retailerComm:rc,distComm:dc,adminComm:ac,payable:pay,distId:distId};}
 async function doRecharge(){await recharge(num.value.trim(),op,'amt','msg','rechargeBtn',true);}
 async function doDTHRecharge(){await recharge(dthNum.value.trim(),dthOp,'dthAmt','dthMsg','dthBtn',false);}
-async function recharge(number,sel,amtId,msgId,btnId,isMobile){
+async function recharge(number,sel,amtId,msgId,btnId,isMobile,confirmed){
 let code=sel.value,text=sel.options[sel.selectedIndex].text,amount=parseFloat(document.getElementById(amtId).value||0);
 let msg=document.getElementById(msgId),btn=document.getElementById(btnId);
 if(!code){msg.innerText='Please select an operator';return;}
@@ -216,6 +284,10 @@ if(!isMobile&&!number){msg.innerText='Please enter VC / Subscriber ID';return;}
 if(amount<=0){msg.innerText='Please enter a valid amount';return;}
 let payable=round2(amount-round2(amount*getRetailerRate(code)));
 if(walletBalance<payable){msg.innerText='Insufficient wallet balance';return;}
+if(!confirmed){pendingRecharge={number:number,sel:sel,amtId:amtId,msgId:msgId,btnId:btnId,isMobile:isMobile};
+cfNumber.innerText=number;cfOperator.innerText=text;cfAmount.innerText='₹'+amount;
+cfComm.innerText='₹'+round2(amount*getRetailerRate(code)).toFixed(2);
+cfPayable.innerText='₹'+payable.toFixed(2);confirmModal.style.display='flex';return;}
 btn.disabled=true;btn.innerText='Processing...';msg.innerText='';
 try{let res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},
 body:JSON.stringify({number:number,operatorcode:code,amount:amount,orderid:'PQ'+Date.now()})});
