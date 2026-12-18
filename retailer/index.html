@@ -86,8 +86,21 @@ th{background:#EEF2F7;border-radius:8px}
 .badge{padding:6px 11px}
 .btn3{border-radius:16px;padding:15px;background:#F8FAFF}
 .logout-btn{background:linear-gradient(135deg,#0F2A5C,#2563EB);border-radius:16px;padding:15px}
+
+/* PHOTO DESIGN V3 */
+body{background:#EEF3FA;padding-bottom:96px}
+.top{position:sticky;top:0;z-index:100}
+.top-user{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);padding:6px 12px 6px 6px;border-radius:30px}
+.top-avatar{width:34px;height:34px;border-radius:50%;background:#FF7A00;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+#walletCard .btn2{width:calc(50% - 5px);display:inline-block;vertical-align:top}
+#walletCard .btn2+.btn2{margin-left:6px}
+.card h3{font-size:19px}
+.bottom-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:480px;margin:auto;background:#0F2A5C;border-radius:22px;display:flex;justify-content:space-around;padding:10px 6px;z-index:9999;box-shadow:0 16px 36px rgba(15,42,92,.35)}
+.bottom-nav button{background:none;border:0;color:#BFDBFE;font-size:12px;font-weight:700;cursor:pointer;padding:6px 8px}
+.bottom-nav button span{display:block;font-size:20px;margin-bottom:2px}
+.bottom-bar{display:none}
 </style></head><body>
-<div class="top"><b>PayQuickPay</b><span class="top-user"><span id="userEmail"></span></span></div>
+<div class="top"><b>PayQuickPay</b><span class="top-user"><span class="top-avatar" id="topAvatar">P</span><span id="userEmail"></span></span></div>
 <div class="notice-bar"><div class="notice-text" id="noticeText">Welcome to PayQuickPay</div></div>
 
 <div class="card" id="walletCard">
@@ -182,7 +195,7 @@ th{background:#EEF2F7;border-radius:8px}
 <div class="modal-btns"><button class="btn-cancel" onclick="closeConfirm()">Cancel</button>
 <button class="btn-confirm" onclick="confirmRecharge()">Confirm</button></div>
 </div></div>
-<div class="bottom-bar"><button class="logout-btn" onclick="doLogout()">Logout</button></div>
+<div class="bottom-nav"><button onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>⌂</span>Home</button><button onclick="document.getElementById('rechargeCard').scrollIntoView({behavior:'smooth'})"><span>▣</span>Recharge</button><button onclick="document.getElementById('historyCard').scrollIntoView({behavior:'smooth'})"><span>☰</span>History</button><button onclick="document.getElementById('settingsCard').scrollIntoView({behavior:'smooth'});toggleSetting();showSet('profile')"><span>◉</span>Profile</button></div><div class="bottom-bar"><button class="logout-btn" onclick="doLogout()">Logout</button></div>
 
 <script>
 const firebaseConfig={apiKey:"AIzaSyCZCNT1ljpj-IIxDUCEHoAQPJFR2Zd7OOI",authDomain:"payquickpay-487ef.firebaseapp.com",projectId:"payquickpay-487ef",storageBucket:"payquickpay-487ef.firebasestorage.app",messagingSenderId:"368108778411",appId:"1:368108778411:web:03dcbc47e46568d51b58ee"};
@@ -194,152 +207,11 @@ function getRetailerRate(c){return Math.max(0,getTotalRate(c)-0.002);}
 let userId=localStorage.getItem('userId'),userRole=localStorage.getItem('userRole'),userName=localStorage.getItem('userName');
 let walletBalance=0,allHist=[],showAllHist=false,selComplaintType='Recharge Failed';
 if(!userId||userRole!=='retailer'){window.location.href='/';}
-document.getElementById('userName').innerText=userName||'';document.getElementById('userEmail').innerText=userName||'';
+document.getElementById('userName').innerText=userName||'';document.getElementById('userEmail').innerText=userName||'';var ta=document.getElementById('topAvatar');if(ta)ta.innerText=(userName||'P').trim().charAt(0).toUpperCase();
 
 function doLogout(){localStorage.clear();window.location.href='/';}
 function toggleAddMoney(){var b=document.getElementById('addMoneyBox');b.style.display=b.style.display==='none'?'block':'none';}
 async function sendAddMoney(){var amt=parseFloat(document.getElementById('addAmt').value||0),utr=document.getElementById('addUTR').value.trim(),msg=document.getElementById('addMsg');
 if(amt<=0){msg.innerText='Please enter amount';return;}if(utr.length<10){msg.innerText='Please enter a valid UTR number';return;}
 try{await db.collection('wallet_requests').add({userId:userId,userName:userName,name:userName,role:'Retailer',amount:amt,utr:utr,note:'UTR: '+utr,message:'UTR: '+utr,status:'Pending',createdAt:new Date()});
-msg.innerText='Request submitted successfully';document.getElementById('addAmt').value='';document.getElementById('addUTR').value='';}catch(e){msg.innerText='Request failed. Please try again.';}}
-async function loadNotice(){try{let s=await db.collection('notices').orderBy('createdAt','desc').limit(5).get(),a=[];
-s.forEach(d=>{let x=d.data();a.push((x.title||'')+(x.message?' - '+x.message:''));});
-if(a.length)document.getElementById('noticeText').innerText=a.join('  •  ');}catch(e){}}
-function showCommissionTable(){var t=document.getElementById('commTable');t.style.display=t.style.display==='none'?'block':'none';}
-function toggleSetting(){var s=document.getElementById('settingBox');s.style.display=s.style.display==='none'?'block':'none';}
-function showSet(t){['pwd','profile','help','complaint'].forEach(x=>document.getElementById('set'+x.charAt(0).toUpperCase()+x.slice(1)).style.display=t===x?'block':'none');
-if(t==='profile'){pName.innerText=userName||'Retailer';pAvatar.innerText=(userName||'P').trim().charAt(0).toUpperCase();pWallet.innerText=round2(walletBalance).toFixed(2);loadRetailerSerialId();}
-if(t==='complaint')loadMyComplaints();}
-function showService(s){mobileBox.style.display=s==='mobile'?'block':'none';dthBox.style.display=s==='dth'?'block':'none';
-tabMobile.classList.toggle('on',s==='mobile');tabDTH.classList.toggle('on',s==='dth');}
-function pickType(t,el){selComplaintType=t;document.querySelectorAll('.chip').forEach(e=>e.classList.remove('active'));el.classList.add('active');
-let cfg={
-'Recharge Failed':['Mobile Number','Enter mobile number',true,'Amount','Transaction Date','e.g. 17-12-2026'],
-'Money Not Added':['UTR Number','Enter UTR number',true,'Amount','Payment Date','e.g. 17-12-2026'],
-'Commission Issue':['Mobile Number','Enter mobile number',true,'Recharge Amount','Expected Commission','e.g. Rs 5'],
-'Login Issue':['Username / Mobile Number','Enter username or mobile number',false,'','Device / App','e.g. Android App']
-}[t];
-cNumLabel.innerText=cfg[0];cNum.placeholder=cfg[1];cAmtWrap.style.display=cfg[2]?'block':'none';
-cAmtLabel.innerText=cfg[3];cExtraLabel.innerText=cfg[4];cExtra.placeholder=cfg[5];}
-async function sendComplaint(){let m=cMsg.value.trim();if(!m)return alert('Please enter complaint details');
-try{await db.collection('complaints').add({userId:userId,userName:userName,userRole:'Retailer',type:selComplaintType,number:cNum.value.trim(),amount:cAmt.value?Number(cAmt.value):0,message:m,detail:(cExtraLabel.innerText+': '+cExtra.value.trim()),status:'Pending',createdAt:new Date()});
-cStatusMsg.innerText='Complaint submitted successfully. Our team will review it.';cMsg.value='';cNum.value='';cAmt.value='';cExtra.value='';loadMyComplaints();}catch(e){alert('Failed: '+e.message);}}
-async function loadMyComplaints(){try{let snap=await db.collection('complaints').orderBy('createdAt','desc').limit(10).get(),h='';
-snap.forEach(doc=>{let d=doc.data();if(d.userId!==userId)return;
-h+='<div class="comm" style="margin-top:8px"><b>'+(d.type||'')+'</b> - '+(d.status||'Pending')+'<br>'+(d.message||'')+(d.reply?'<br><b>Admin Reply:</b> '+d.reply:'')+'</div>';});
-myComplaints.innerHTML=h||'<div class="small">No complaints submitted yet</div>';}catch(e){}}
-async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
-return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
-async function changePassword(){var o=oldPass.value,n=newPass.value,c=confirmPass.value,msg=pwdMsg;
-if(!o){msg.innerText='Enter Old Password';return;}if(n.length<4){msg.innerText='Password minimum 4 character';return;}
-if(n!==c){msg.innerText='Password Not Match';return;}
-try{var doc=await db.collection('retailers').doc(userId).get();if(!doc.exists){msg.innerText='User Not Found';return;}
-var d=doc.data(),oh=await sha256(o);if(d.passwordHash!==oh&&d.password!==oh){msg.innerText='Old Password Wrong';return;}
-await db.collection('retailers').doc(userId).update({passwordHash:await sha256(n)});
-msg.innerText='Password Changed';oldPass.value=newPass.value=confirmPass.value='';}catch(e){msg.innerText='Update failed. Try again.';}}
-
-async function loadRetailerSerialId(){
- try{
-  let myDoc=await db.collection('retailers').doc(userId).get();
-  if(myDoc.exists){let d=myDoc.data();
-   if(d.retailerSerialId){pId.innerText=d.retailerSerialId;return;}
-   if(d.serialNo){pId.innerText='PQPR'+d.serialNo;return;}}
-  let snap=await db.collection('retailers').get();let arr=[];
-  snap.forEach(doc=>{let d=doc.data();let t=0;
-   try{t=d.createdAt&&d.createdAt.toMillis?d.createdAt.toMillis():(d.createdAt?new Date(d.createdAt).getTime():0);}catch(e){}
-   arr.push({id:doc.id,t:t||0});});
-  arr.sort((a,b)=>(a.t-b.t)||a.id.localeCompare(b.id));
-  let idx=arr.findIndex(x=>x.id===userId);
-  pId.innerText='PQPR'+(idx>=0?idx+1:1);
- }catch(e){pId.innerText='PQPR1';}
-}
-async function loadWallet(){if(!db)return;let doc=await db.collection('retailers').doc(userId).get();
-if(doc.exists){walletBalance=round2(doc.data().wallet||0);document.getElementById('wallet').innerText=walletBalance.toFixed(2);}}
-function commHTML(amount,code){let comm=round2(amount*getRetailerRate(code));return 'Commission: <b>Rs '+comm.toFixed(2)+'</b> | Payable: <b>Rs '+round2(amount-comm).toFixed(2)+'</b>';}
-function showComm(){let a=parseFloat(amt.value||0),c=op.value;
-if(a>0&&c){commBox.style.display='block';commBox.innerHTML=commHTML(a,c);}else commBox.style.display='none';}
-function showDTHComm(){let a=parseFloat(dthAmt.value||0),c=dthOp.value;
-if(a>0&&c){dthCommBox.style.display='block';dthCommBox.innerHTML=commHTML(a,c);}else dthCommBox.style.display='none';}
-
-/* SIM DETECT + SAFE PLANS */
-var PLANS={
-RC:[[189,'28 Days','2GB Total'],[199,'18 Days','1.5GB/Day'],[239,'22 Days','1.5GB/Day'],[299,'28 Days','1.5GB/Day'],[349,'28 Days','2GB/Day'],[399,'28 Days','2.5GB/Day'],[479,'56 Days','1.5GB/Day'],[629,'56 Days','2GB/Day'],[666,'70 Days','1.5GB/Day'],[719,'70 Days','2GB/Day'],[799,'84 Days','1.5GB/Day'],[899,'90 Days','2GB/Day'],[999,'84 Days','3GB/Day'],[1199,'84 Days','2.5GB/Day'],[2999,'365 Days','2.5GB/Day'],[3599,'365 Days','2.5GB/Day']],
-A:[[185,'28 Days','Calls Only'],[199,'28 Days','2GB Total'],[219,'28 Days','3GB Total'],[249,'28 Days','1GB/Day'],[349,'28 Days','2GB/Day'],[359,'28 Days','2GB/Day'],[399,'28 Days','Unlimited Data'],[449,'28 Days','3GB/Day'],[479,'56 Days','1.5GB/Day'],[549,'56 Days','2GB/Day'],[579,'56 Days','1.5GB/Day'],[719,'70 Days','1.5GB/Day'],[799,'84 Days','1.5GB/Day'],[859,'84 Days','1.5GB/Day'],[979,'84 Days','2GB/Day'],[999,'84 Days','2.5GB/Day'],[1849,'365 Days','Calls Only'],[2999,'365 Days','2GB/Day'],[3599,'365 Days','2.5GB/Day']],
-V:[[199,'28 Days','2GB Total'],[209,'28 Days','2GB Total'],[239,'28 Days','2GB Total'],[299,'28 Days','1GB/Day'],[319,'28 Days','2GB/Day'],[349,'28 Days','1.5GB/Day'],[359,'28 Days','2GB/Day'],[399,'28 Days','2.5GB/Day'],[449,'28 Days','3GB/Day'],[479,'56 Days','1.5GB/Day'],[549,'56 Days','2GB/Day'],[579,'56 Days','1.5GB/Day'],[699,'70 Days','1.5GB/Day'],[719,'70 Days','1.5GB/Day'],[799,'84 Days','1.5GB/Day'],[859,'84 Days','1.5GB/Day'],[999,'84 Days','2.5GB/Day'],[2999,'365 Days','1.5GB/Day']],
-BR:[[147,'24 Days','5GB Total'],[197,'28 Days','5GB, 300 Min'],[225,'28 Days','2.5GB/Day'],[247,'30 Days','50GB Total'],[299,'28 Days','3GB/Day'],[347,'50 Days','2GB/Day'],[397,'80 Days','2GB/Day'],[399,'28 Days','1GB/Day'],[447,'60 Days','100GB Total'],[485,'82 Days','1.5GB/Day'],[499,'75 Days','2GB/Day'],[599,'70 Days','3GB/Day'],[699,'130 Days','0.5GB/Day'],[797,'300 Days','2GB/Day'],[997,'160 Days','2GB/Day'],[1199,'336 Days','24GB Total'],[1999,'365 Days','2GB/Day']],
-BT:[[10,'Topup','Talktime'],[20,'Topup','Talktime'],[50,'Topup','Talktime'],[100,'Topup','Talktime'],[200,'Topup','Talktime'],[500,'Topup','Talktime']]
-};
-var SERIES={'7008':'A','7077':'RC','7327':'RC','7606':'V','7608':'V','7681':'A','7682':'A','7683':'A','7684':'A','7685':'A','7686':'A','7687':'A','7688':'A','7689':'A','7735':'V','7737':'V','7787':'RC','7788':'RC','7789':'RC','7790':'RC','7846':'RC','7847':'RC','7848':'RC','7849':'RC','7852':'RC','7853':'RC','7854':'RC','7855':'RC','7894':'A','7896':'A','8018':'A','8019':'A','8093':'V','8094':'V','8114':'RC','8117':'RC','8118':'RC','8144':'RC','8249':'RC','8260':'V','8280':'V','8327':'RC','8328':'RC','8329':'RC','8338':'RC','8339':'RC','8455':'RC','8456':'RC','8457':'RC','8458':'RC','8459':'RC','8596':'RC','8598':'RC','8599':'RC','8658':'RC','8659':'RC','8763':'RC','8764':'RC','8765':'RC','8847':'A','8848':'RC','8895':'V','8897':'RC','8917':'RC','8918':'RC','8919':'RC','8926':'RC','8927':'RC','8928':'RC','8929':'RC','8984':'V','8985':'V','8986':'V','9040':'V','9041':'V','9042':'V','9043':'V','9044':'V','9045':'V','9046':'V','9047':'V','9048':'V','9049':'V','9078':'RC','9079':'RC','9090':'V','9124':'RC','9126':'RC','9148':'RC','9178':'RC','9179':'RC','9182':'RC','9188':'RC','9337':'RC','9338':'RC','9339':'RC','9348':'RC','9349':'RC','9437':'BR','9438':'BR','9439':'BR','9440':'BR','9441':'BR','9583':'V','9584':'V','9585':'V','9586':'V','9587':'V','9588':'V','9589':'V','9658':'V','9659':'V','9668':'V','9669':'V','9692':'V','9693':'V','9776':'V','9777':'V','9778':'V','9779':'V','9853':'V','9854':'V','9855':'V','9856':'V','9857':'V','9858':'V','9859':'V','9861':'A','9862':'A','9863':'A','9864':'A','9865':'A','9866':'A','9867':'A','9868':'A','9869':'A','9937':'A','9938':'A','9939':'A','9940':'A','9941':'A','9942':'A','9943':'A','9944':'A','9945':'A','9946':'A','9947':'A','9948':'A','9949':'A'};
-function opName(c){return {'RC':'Jio Prepaid','A':'Airtel Prepaid','V':'Vi Prepaid','BR':'BSNL Prepaid','BT':'BSNL Topup','RCP':'Jio Postpaid','AP':'Airtel Postpaid'}[c]||c;}
-function showPlans(){var code=op.value;if(!code||!PLANS[code]){planBox.style.display='none';return;}
-planBox.style.display='block';planGrid.innerHTML='';
-PLANS[code].forEach(function(p){var btn=document.createElement('button');btn.type='button';btn.className='plan-btn';
-btn.innerHTML='₹'+p[0]+'<br><span style="font-size:11px;font-weight:600">'+p[1]+'<br>'+p[2]+'</span>';
-btn.onclick=function(){amt.value=p[0];document.querySelectorAll('.plan-btn').forEach(e=>e.classList.remove('on'));btn.classList.add('on');showComm();};
-planGrid.appendChild(btn);});}
-async function detectSIM(){var n=num.value.trim();if(n.length!==10){detectBox.style.display='none';return;}
-try{if(db){var snap=await db.collection('recharges').where('number','==',n).limit(5).get(),found=null;
-snap.forEach(doc=>{var d=doc.data();if(d.operatorcode&&PLANS[d.operatorcode])found=d.operatorcode;});
-if(found){op.value=found;detectBox.style.display='block';
-detectBox.innerHTML='Operator Detected: <b>'+opName(found)+'</b> (from previous recharge)';showComm();showPlans();return;}}}catch(e){}
-var code=SERIES[n.substring(0,4)];detectBox.style.display='block';
-if(code){op.value=code;detectBox.innerHTML='Operator Detected: <b>'+opName(code)+'</b><br><span style="color:#92400E">If the number is ported (MNP), please change the operator manually.</span>';}
-else detectBox.innerHTML='<span style="color:#92400E">Operator could not be detected. Please select manually.</span>';
-showComm();showPlans();}
-
-let pendingRecharge=null;
-function closeConfirm(){confirmModal.style.display='none';pendingRecharge=null;}
-async function confirmRecharge(){let p=pendingRecharge;confirmModal.style.display='none';pendingRecharge=null;
-if(p)await recharge(p.number,p.sel,p.amtId,p.msgId,p.btnId,p.isMobile,true);}
-async function splitCommission(amount,code,number,text,status,orderid,raw){
-let rc=round2(amount*getRetailerRate(code)),dc=round2(amount*0.001),ac=round2(amount*0.001),pay=round2(amount-rc),distId=null;
-try{let d=await db.collection('retailers').doc(userId).get();if(d.exists&&d.data().distributorId)distId=d.data().distributorId;}catch(e){}
-await db.collection('recharges').add({userId:userId,userName:userName,number:number,operator:text,operatorcode:code,amount:amount,
-commission:rc,distributorCommission:dc,adminCommission:ac,distributorId:distId||'',payable:pay,status:status,
-orderid:orderid||'',raw:raw||'',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-return{retailerComm:rc,distComm:dc,adminComm:ac,payable:pay,distId:distId};}
-async function doRecharge(){await recharge(num.value.trim(),op,'amt','msg','rechargeBtn',true);}
-async function doDTHRecharge(){await recharge(dthNum.value.trim(),dthOp,'dthAmt','dthMsg','dthBtn',false);}
-async function recharge(number,sel,amtId,msgId,btnId,isMobile,confirmed){
-let code=sel.value,text=sel.options[sel.selectedIndex].text,amount=parseFloat(document.getElementById(amtId).value||0);
-let msg=document.getElementById(msgId),btn=document.getElementById(btnId);
-if(!code){msg.innerText='Please select an operator';return;}
-if(isMobile&&number.length!==10){msg.innerText='Please enter a valid 10-digit mobile number';return;}
-if(!isMobile&&!number){msg.innerText='Please enter VC / Subscriber ID';return;}
-if(amount<=0){msg.innerText='Please enter a valid amount';return;}
-let payable=round2(amount-round2(amount*getRetailerRate(code)));
-if(walletBalance<payable){msg.innerText='Insufficient wallet balance';return;}
-if(!confirmed){pendingRecharge={number:number,sel:sel,amtId:amtId,msgId:msgId,btnId:btnId,isMobile:isMobile};
-cfNumber.innerText=number;cfOperator.innerText=text;cfAmount.innerText='₹'+amount;
-cfComm.innerText='₹'+round2(amount*getRetailerRate(code)).toFixed(2);
-cfPayable.innerText='₹'+payable.toFixed(2);confirmModal.style.display='flex';return;}
-btn.disabled=true;btn.innerText='Processing...';msg.innerText='';
-try{let res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},
-body:JSON.stringify({number:number,operatorcode:code,amount:amount,orderid:'PQ'+Date.now()})});
-let data=await res.json();
-if(data.status==='Success'||data.status==='Pending'||data.success===true){
-let s=await splitCommission(amount,code,number,text,data.status||'Success',data.orderid||'','');
-await db.collection('retailers').doc(userId).update({wallet:firebase.firestore.FieldValue.increment(-s.payable)});
-if(s.distId&&s.distComm>0)await db.collection('distributors').doc(s.distId).update({wallet:firebase.firestore.FieldValue.increment(s.distComm)}).catch(()=>{});
-msg.innerText='Recharge '+(data.status||'Success');
-if(isMobile){amt.value='';showComm();}
-await loadWallet();await loadHist();
-}else{await splitCommission(amount,code,number,text,'Failed','',data.message||'');
-msg.innerText='Failed: '+(data.message||'Try again');await loadHist();}
-}catch(e){msg.innerText='Network error. Please try again.';}
-btn.disabled=false;btn.innerText=isMobile?'Recharge Now':'Recharge DTH Now';}
-function renderHist(){let list=showAllHist?allHist:allHist.slice(0,5),h='';
-list.forEach(d=>{let cls=d.status==='Success'?'success':(d.status==='Failed'?'failed':'pending'),st=d.status||'Success';
-if(st.length>12)st='Failed';
-h+='<tr><td>'+d.number+'<br><small>'+(d.operator||'')+'</small></td><td>Rs '+d.amount+'</td><td>Rs '+round2(d.commission||0).toFixed(2)+'</td><td><span class="badge '+cls+'">'+st+'</span></td></tr>';});
-hist.innerHTML=h||'<tr><td colspan="4">No transactions found</td></tr>';
-histCount.innerText=showAllHist?'Showing All ('+allHist.length+')':'Last 5';
-histBtn.innerText=showAllHist?'Show Less':'Recharge History - View All ('+allHist.length+')';}
-function toggleHist(){showAllHist=!showAllHist;renderHist();}
-async function loadHist(){if(!db)return;
-try{let snap=await db.collection('recharges').where('userId','==',userId).orderBy('createdAt','desc').limit(50).get();
-allHist=[];snap.forEach(d=>allHist.push(d.data()));renderHist();}
-catch(e){try{let snap=await db.collection('recharges').orderBy('createdAt','desc').limit(50).get();
-allHist=[];snap.forEach(doc=>{let d=doc.data();if(d.userId===userId)allHist.push(d);});renderHist();}catch(e2){}}}
-loadWallet();loadHist();loadNotice();
-</script></body></html>
+msg.innerText='Request submitted succes
