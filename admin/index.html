@@ -133,6 +133,14 @@ loadNotices();
 loadSupport();
 loadReport();
 loadServices();
-loadComm();
+loadComm()
+/* PQPR PQPD ID SYSTEM */
+async function nextSerial(col,prefix){let s=await db.collection(col).get(),mx=0;s.forEach(d=>{let x=d.data();let n=parseInt(x.serialNo||String(x.serialId||'').replace(prefix,'')||0);if(n>mx)mx=n;});return mx+1;}
+async function addDist(){let n=dName.value.trim(),m=dMobile.value.trim(),u=dUser.value.trim(),p=dPass.value.trim();if(!n||!u||!p)return alert('Fill all fields');let no=await nextSerial('distributors','PQPD'),id='PQPD'+no,hp=await sha256(p);await db.collection('distributors').add({name:n,mobile:m,user:u,username:u,passwordHash:hp,wallet:0,serialNo:no,serialId:id,createdAt:new Date()});alert('Distributor Created: '+id);location.reload();}
+async function addRet(){let par=rParent.value,n=rName.value.trim(),m=rMobile.value.trim(),u=rUser.value.trim(),p=rPass.value.trim();if(!par||!n||!u||!p)return alert('Fill all fields');let parts=par.split('|'),no=await nextSerial('retailers','PQPR'),id='PQPR'+no,hp2=await sha256(p);await db.collection('retailers').add({name:n,mobile:m,user:u,username:u,passwordHash:hp2,distributorId:parts[0]||'',distributorName:parts[1]||par,distributor:parts[1]||par,wallet:0,serialNo:no,serialId:id,createdAt:new Date()});alert('Retailer Created: '+id);location.reload();}
+async function assignOldIds(){if(!confirm('Puruna Distributor + Retailer ku ID assign kariba?'))return;let msg='';
+for(let [col,prefix] of [['distributors','PQPD'],['retailers','PQPR']]){let s=await db.collection(col).get(),arr=[];s.forEach(d=>arr.push({id:d.id,data:d.data()}));arr.sort((a,b)=>((a.data.createdAt?.toDate?.()||0)-(b.data.createdAt?.toDate?.()||0)));let mx=0;arr.forEach(x=>{let n=parseInt(x.data.serialNo||0);if(n>mx)mx=n;});for(let x of arr){if(!x.data.serialId){mx++;await db.collection(col).doc(x.id).update({serialNo:mx,serialId:prefix+mx});msg+=(x.data.name||'')+' = '+prefix+mx+'\n';}else msg+=(x.data.name||'')+' = '+x.data.serialId+'\n';}}
+alert(msg||'Sabunku ID achhi');location.reload();}
+window.addEventListener('load',()=>{let b=document.createElement('button');b.className='btn';b.style.cssText='margin-top:10px;background:#FF7A00';b.innerText='Assign IDs to Old Distributors + Retailers';b.onclick=assignOldIds;document.getElementById('tab-dist').appendChild(b);});
 </script>
 </body></html>
