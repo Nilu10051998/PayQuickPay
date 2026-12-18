@@ -142,5 +142,12 @@ async function assignOldIds(){if(!confirm('Puruna Distributor + Retailer ku ID a
 for(let [col,prefix] of [['distributors','PQPD'],['retailers','PQPR']]){let s=await db.collection(col).get(),arr=[];s.forEach(d=>arr.push({id:d.id,data:d.data()}));arr.sort((a,b)=>((a.data.createdAt?.toDate?.()||0)-(b.data.createdAt?.toDate?.()||0)));let mx=0;arr.forEach(x=>{let n=parseInt(x.data.serialNo||0);if(n>mx)mx=n;});for(let x of arr){if(!x.data.serialId){mx++;await db.collection(col).doc(x.id).update({serialNo:mx,serialId:prefix+mx});msg+=(x.data.name||'')+' = '+prefix+mx+'\n';}else msg+=(x.data.name||'')+' = '+x.data.serialId+'\n';}}
 alert(msg||'Sabunku ID achhi');location.reload();}
 window.addEventListener('load',()=>{let b=document.createElement('button');b.className='btn';b.style.cssText='margin-top:10px;background:#FF7A00';b.innerText='Assign IDs to Old Distributors + Retailers';b.onclick=assignOldIds;document.getElementById('tab-dist').appendChild(b);});
+/* ASSIGN ID FIX V2 */
+async function assignOldIds(){alert('Assign start hauchi...');try{let msg='';
+for(let pair of [['distributors','PQPD'],['retailers','PQPR']]){let col=pair[0],prefix=pair[1];let s=await db.collection(col).get(),arr=[];s.forEach(d=>arr.push({id:d.id,data:d.data()}));
+arr.sort(function(a,b){let x=a.data.createdAt&&a.data.createdAt.toDate?a.data.createdAt.toDate().getTime():0;let y=b.data.createdAt&&b.data.createdAt.toDate?b.data.createdAt.toDate().getTime():0;return x-y;});
+let mx=0;arr.forEach(x=>{let n=parseInt(x.data.serialNo||0);if(n>mx)mx=n;});
+for(let x of arr){if(!x.data.serialId){mx++;await db.collection(col).doc(x.id).update({serialNo:mx,serialId:prefix+mx});msg+=(x.data.name||'')+' = '+prefix+mx+'\n';}else{msg+=(x.data.name||'')+' = '+x.data.serialId+'\n';}}}
+alert(msg||'Not Found');location.reload();}catch(e){alert('Error: '+e.message);}}
 </script>
 </body></html>
